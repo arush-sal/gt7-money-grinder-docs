@@ -87,8 +87,9 @@ Uppercase is for headings, table headers and box labels only.
   Slow muted, a handwritten "Fast vs Slow" column. A Fast / Slow / Compare switch (checkbox-style segmented
   buttons, `aria-pressed`) filters columns; on phones rows stack as labeled pairs. Its values, and the PP in the
   rule beside it, come from `data/beat.yaml`.
-- **Tables and code slips** that are too wide scroll sideways; only then are they a keyboard-focusable region named
-  after the heading above ("Install table").
+- **Tables and code slips** that are too wide scroll sideways. In the markup each is a keyboard-focusable region
+  ("Table 1", "Code 2"), so they scroll by keyboard without JS; the script renames it after the heading above
+  ("Install table") and drops the region and tab stop where it fits.
 - **Junction steps**: filled ink square with the step number, condensed title, a ruled command slip.
 - **Terminal slip** (code): an ink-bordered box with a caption bar (kind left, language right), terminal green
   Courier Prime on a dark translucent screen, comments dimmed; the same in both themes. Inline code is Courier
@@ -131,9 +132,10 @@ to the homepage scene only; the HTML sheet, and every chapter page, keep the rul
     turn a minute, and holds the final time until the next click; a click while running starts a new lap. The final
     time is announced in the live region ("Lap: 45.812"). Reduced motion: a click shows the final time at once.
   - **Clipboard**: decorative (not clickable, no button). Its page is a canvas of rough Caveat scribbles in pen blue
-    and pencil gray with wobbly baselines, an underline, a crossed-out value and a circled number: the sheet rules and
-    values from `data/beat.yaml` (`data-notes`, built by `baseof.html`). Fixed ink on fixed paper, so it does not change
-    with the theme.
+    and pencil gray with wobbly baselines, an underline, a crossed-out word and a circled number: race setup notes
+    taken only from the public Race setup page. The facts come from `data/race.yaml` (track, laps, car, engine swap,
+    rival, grid, nitrous button) and `data/beat.yaml` (tires, restrictor), put together by `baseof.html`
+    (`data-notes`). Fixed ink on fixed paper, so it does not change with the theme.
   - **Mug**: a click shows "You won't need it, the grinder will do all the work for you." on a paper slip in the
     middle of the screen (Caveat 48 in `--pen`, `--paper` with an ink border, rotated -2 deg); it fades in and out by
     itself over 3 s, a new click restarts it, it takes no pointer events and is announced in the live region.

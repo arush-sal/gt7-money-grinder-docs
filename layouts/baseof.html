@@ -52,20 +52,21 @@
       "defines" (dict "LAYOUT_EDITOR" (cond hugo.IsProduction "false" "true")) }}
 {{- $desk := resources.Get "js/desk.js" | js.Build $opts | fingerprint }}
 {{- $video := resources.Get "video/monitor.mp4" | fingerprint }}
-{{- /* the clipboard's handwritten notes: [text, x, ink, mark] (desk.js drawNotes), values from data/beat.yaml */}}
-{{- $b := partial "beat.html" . }}
-{{- $tires := index $b "Tyres" }}{{ $res := index $b "Power restrictor" }}{{ $pp := index $b "PP" }}
+{{- /* the clipboard's handwritten notes: [text, x, ink, mark] (desk.js drawNotes); facts from data/race.yaml and data/beat.yaml */}}
+{{- $b := partial "beat.html" . }}{{ $r := hugo.Data.race }}
+{{- $tires := index $b "Tyres" }}
 {{- $notes := slice
-  (slice "Daytona Tri-Oval" 40 "pen" "u")
+  (slice (printf "%s, %v laps" $r.track $r.laps) 40 "pen" "u")
+  (slice (printf "%s - %s swap" $r.car $r.engine) 52 "pen")
   (slice "Slow sheet -> lobby" 44 "pen")
   (slice "Fast sheet -> Start" 44 "pen")
   (slice "never race on Slow!" 70 "pencil" "u")
   (slice (printf "%s (Slow)" $tires.slow) 40 "pencil")
   (slice (printf "%s (Fast)" $tires.fast) 40 "pencil")
-  (slice (printf "Restrictor %s %s" (replace $res.fast " " "") (replace $res.slow " " "")) 56 "pen" "x")
-  (slice (printf "Ballast %s (Slow)" (index $b "Ballast").slow) 36 "pen")
-  (slice (printf "Power %s -> %s" (index $b "Power").slow (index $b "Power").fast) 48 "pencil")
-  (slice (printf "PP %s -> %s" $pp.slow $pp.fast) 60 "pen" "o") }}
+  (slice (printf "Restrictor %s" (replaceRE `[\s\x{00A0}]+` "" (index $b "Power restrictor").slow)) 56 "pen")
+  (slice (printf "Rivals: Beat %s" $r.rival) 36 "pen" "x")
+  (slice (printf "grid: start from %v" $r.grid) 48 "pencil" "o")
+  (slice (printf "%s = nitrous" $r.nitrous) 60 "pen") }}
 <div id="desk" aria-hidden="true" data-race-setup="{{ (site.GetPage "/docs/race-setup").RelPermalink }}" data-video="{{ $video.RelPermalink }}" data-notes="{{ $notes | jsonify }}"></div>
 <script type="importmap">{{ dict "imports" (dict "three" $three.RelPermalink) "integrity" (dict $three.RelPermalink $three.Data.Integrity $desk.RelPermalink $desk.Data.Integrity) | jsonify | safeHTML }}</script>
 <script>

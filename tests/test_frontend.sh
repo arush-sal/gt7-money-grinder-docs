@@ -49,8 +49,18 @@ grep -Eq 'aria-label="?Lights"?[ >]' "$home" && bad "toggle aria-label differs f
 grep -Eq '<button[^>]*id="?theme"?[^>]*hidden' "$home" || bad "toggle not hidden without JS"
 
 # tables: no generic region labels; no nested aside in the setup sheet
-grep -rEq 'aria-label="?Table"?[ >]' "$out" --include='*.html' && bad 'tables labelled "Table"'
-grep -q '<aside class="?side' "$out/docs/race-setup/index.html" && bad "setup sheet has a nested aside"
+grep -rEq 'aria-label=("Table"|Table[ >])' "$out" --include='*.html' && bad 'tables labelled "Table"'
+grep -Eq '<aside class="?side' "$out/docs/race-setup/index.html" && bad "setup sheet has a nested aside"
+
+# wide tables can be scrolled by keyboard without JS: focusable regions in the markup (JS drops that where they fit)
+grep -Eq 'class="?table-wrap"?[^>]*tabindex="?0' "$out/docs/configuration/index.html" || bad "table wrappers not focusable without JS"
+grep -Eq '<pre[^>]*tabindex="?0' "$out/docs/getting-started/index.html" || bad "code slips not focusable without JS"
+
+# the clipboard's notes on the desk, from data/ (same lines as the owner's original scribbles)
+for n in 'Daytona Tri-Oval, 37 laps' 'K20C swap' 'Slow sheet -\u003e lobby' 'Fast sheet -\u003e Start' 'never race on Slow!' \
+  'Comfort Hard (Slow)' 'Racing Soft (Fast)' 'Restrictor 70%' 'Rivals: Beat Tomahawk X VGT' 'grid: start from 20' 'R1 = nitrous'; do
+  grep -qF "$n" "$home" || bad "clipboard note missing: $n"
+done
 
 # setup sheet PP comes from data/beat.yaml
 for v in $(grep -E 'setting: PP' data/beat.yaml | grep -oE '[0-9]+\.[0-9]+' | head -2); do

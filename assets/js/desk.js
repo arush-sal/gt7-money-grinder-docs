@@ -1109,7 +1109,7 @@ export default function init(late) {
   let resizeQueued = false;
   addEventListener('resize', () => {
     if (!wide.matches) {
-      if (ready()) { root.classList.remove('desk', 'desk-in', 'desk-ready'); sleep(); anim = null; t = 1; }
+      if (ready()) { root.classList.remove('desk', 'desk-in', 'desk-ready'); sleep(); syncVideo(); anim = null; t = 1; }
       return;
     }
     if (revealed && !ready()) { root.classList.add('desk-ready'); wake(); }

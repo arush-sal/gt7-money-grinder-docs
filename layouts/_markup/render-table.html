@@ -1,4 +1,4 @@
-<div class="table-wrap">{{/* scrolls when wide: then baseof.html makes it a labelled, focusable region */}}
+<div class="table-wrap" role="region" aria-label="Table {{ add .Ordinal 1 }}" tabindex="0">{{/* focusable so a wide table scrolls by keyboard without JS; baseof.html names it after its heading, or drops this where it fits */}}
 <table>
   <thead>
     {{- range .THead }}
