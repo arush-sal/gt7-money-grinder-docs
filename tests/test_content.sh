@@ -37,8 +37,7 @@ hasnt index.html "two flags"
 for f in $(find "$out" -name '*.html'); do
   p=${f#"$out"/}
   grep -qE '<html lang="?en-US"?[ >]' "$f" || { echo "$p: lang is not en-US" >&2; fail=1; }
-  # ponytail: the Slow-tires foot-note in layouts/_shortcodes/setup.html is skipped until that layout's copy is fixed
-  if sed -E 's/<p class="?foot-note"?>[^<]*<\/p>//g' "$f" | grep -qiE 'maximis|minimis|licence|colour|behaviour|\btyres?\b'; then
+  if grep -qiE 'maximis|minimis|licence|colour|behaviour|\btyres?\b' "$f"; then
     echo "$p: British spelling" >&2; fail=1
   fi
   for s in "Ctrl-C" "streetpea/chiaki-ng"; do hasnt "$p" "$s"; done
