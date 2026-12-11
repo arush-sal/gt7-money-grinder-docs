@@ -57,8 +57,8 @@ Uppercase is for headings, table headers and box labels only.
 ## Space and shape
 
 - 8 px base; section gaps 48-56 px; sheet padding 28/56/40/64 desktop, 40/20/28 mobile. The content column is
-  1200 px, centered; the sheet (paper) fills the window with a 16 px desk margin (user, 2026-12-08).
-  Prose fills the content column (no reserved margin column; user, 2026-12-11): margin notes sit inline.
+  1200 px, centered; the sheet (paper) fills the window with a 16 px desk margin.
+  Prose fills the content column (no reserved margin column): margin notes sit inline.
 - Ruling: 3 px ink under the nav and above chapters, 1.5 px ink for boxes and table heads, 1 px `--rule`
   between rows. Square corners everywhere; the only curves are punch holes, route stops and highlighter
   strokes.

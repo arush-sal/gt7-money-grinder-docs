@@ -65,7 +65,7 @@ img, svg { max-width: 100%; }
   background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: 24px 24px;
   box-shadow: 0 1px 0 rgba(0,0,0,.08), 0 14px 30px -18px rgba(0,0,0,.45);
-  /* the paper fills the window; the content keeps its 1200 px column, centered (user, 2026-12-08) */
+  /* the paper fills the window; the content keeps its 1200 px column, centered */
   padding: 28px max(56px, calc((100% - 1200px) / 2)) 40px max(64px, calc((100% - 1200px) / 2));
 }
 .sheet::before { /* punch holes */
@@ -114,7 +114,7 @@ h3 { font: 800 30px/1 var(--cond); text-transform: uppercase; margin: 0; }
 [data-theme="dark"] .sign::before { inset: 0; }
 .sign .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .sign h2 { line-height: .9; }
-.sign .head svg { width: 84px; height: 76px; flex: none; transform: rotate(90deg); } /* points down the list (user, 2026-12-08) */
+.sign .head svg { width: 84px; height: 76px; flex: none; transform: rotate(90deg); } /* points down the list */
 .sign ol { list-style: none; margin: 18px 0 0; padding: 0; }
 .sign li { border-top: 2.5px solid var(--hl-ink); }
 .sign li a { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 16px; padding: 14px 4px; text-decoration: none; }

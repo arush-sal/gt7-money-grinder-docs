@@ -439,7 +439,7 @@ export default function init(late) {
   // mug: lathe body (open cup), torus handle, dark coffee
   const mugMat = mat(0x2f5d8a, { roughness: 0.35 });
   const cup = [[0, 0], [0.11, 0], [0.12, 0.01], [0.12, 0.2], [0.11, 0.2], [0.11, 0.015], [0, 0.015]].map(([a, b]) => new THREE.Vector2(a, b));
-  prop('Mug', 1.46, 0.36, 0.6, // swapped with the controller (user)
+  prop('Mug', 1.46, 0.36, 0.6, // in the spot the controller had (they swapped places)
     new THREE.Mesh(new THREE.LatheGeometry(cup, 48), mugMat),
     at3(new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.016, 12, 32, Math.PI), mugMat), 0.12, 0.1, 0, 0, 0, -Math.PI / 2),
     at3(new THREE.Mesh(new THREE.CylinderGeometry(0.108, 0.108, 0.005, 32), mat(0x2a170c, { roughness: 0.2 })), 0, 0.16, 0));
@@ -571,13 +571,13 @@ export default function init(late) {
   const glow = (w, h, opacity) => new THREE.Mesh(new THREE.PlaneGeometry(w, h),
     new THREE.MeshBasicMaterial({ color: 0xa8c8ff, map: glowTex, transparent: true, opacity, depthWrite: false, toneMapped: false }));
   const black = dull(0x18191b, { roughness: 0.45 }), stand = dull(0x2c2e32, { metalness: 0.5, roughness: 0.4 });
-  const SCW = 1.85, SCH = SCW * 9 / 16; // screen, 16:9 (user: bigger, same place)
+  const SCW = 1.85, SCH = SCW * 9 / 16; // screen, 16:9 (enlarged in place)
   const head = new THREE.Group();
   head.add(new THREE.Mesh(new THREE.BoxGeometry(SCW + 0.05, SCH + 0.07, 0.035), black), // bezel, deeper chin
     at3(new THREE.Mesh(new THREE.PlaneGeometry(SCW, SCH), screenMat), 0, 0.01, 0.0178),
     at3(new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.58, 0.05), black), 0, 0.02, -0.04), // back housing
     at3(glow(SCW * 1.7, SCH * 1.9, 0.14), 0, 0.01, -0.07)); // faint halo
-  at3(head, 0, 0.04 + SCH / 2, 0.0, -0.05); // lower (user)
+  at3(head, 0, 0.04 + SCH / 2, 0.0, -0.05); // lower
   const monitor = far(-1.62, -1.32, 0.36, // left-back corner, turned toward the middle of the bench
     at3(new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.016, 0.32), stand), 0, 0.008, 0.01),
     at3(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.36, 0.035), stand), 0, 0.18, -0.06, -0.08),
@@ -837,7 +837,7 @@ export default function init(late) {
     return { obj: g, get: () => [g.position.x, g.position.z, g.rotation.y * DEG, g.scale.x / s0],
       set: ([x, z, a, s]) => { g.position.x = x; g.position.z = z; g.rotation.y = a / DEG; g.scale.setScalar(s0 * s); } };
   };
-  // the built-in layout (user's final arrangement, 2026-12-08): what everyone sees and Reset returns to
+  // the built-in layout: what everyone sees and Reset returns to
   const DEFAULT_LAYOUT = { Monitor: [-1.356, -0.672, 25.626, 1.07], Console: [-0.152, -1.486, 28.648, 1],
     Keyboard: [-0.989, -0.15, 27.189, 1], Mouse: [-0.157, -0.42, 17.189, 1], Sheet: [1, -0.293, -8.281, 1.04],
     Stopwatch: [0.613, -1.704, 22.918, 1], Clipboard: [-1.491, 0.546, -8.021, 0.85], Mug: [1.651, -1.447, 34.377, 1],
@@ -1030,7 +1030,7 @@ export default function init(late) {
     sheet.scale.setScalar(sc);
     sheet.position.lerpVectors(flatPos, liftPos, k).y += rise + Math.sin(k * Math.PI) * 0.25;
     // the hover tilt hinges on the near edge: without this the tilt (about the sheet's center) sank the near half
-    // into the bench and hid it (user, 2026-12-08)
+    // into the bench and hid it
     const ht = still ? 0 : tilt[0] * D2R * hv * (1 - k), TILT = tilt[1] * D2R;
     sheet.position.y += (sc * SH / 2) * Math.sin(ht);
     sheet.position.z += (sc * SH / 2) * (1 - Math.cos(ht)); // the center swings toward the hinge
