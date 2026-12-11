@@ -13,20 +13,6 @@
   })();
 </script>
 <meta name="color-scheme" content="light dark">
-{{- if .IsHome }}
-<script>
-  (function () { /* desk (home only): wide screen + WebGL, else the plain sheet; desk.js shows it once drawn */
-    var r = document.documentElement;
-    if (innerWidth < 1041) return;
-    try {
-      var g = document.createElement('canvas'), x = g.getContext('webgl2') || g.getContext('webgl');
-      if (!x) return;
-      var l = x.getExtension('WEBGL_lose_context'); if (l) l.loseContext();
-    } catch (e) { return; }
-    r.classList.add('desk-ok');
-  })();
-</script>
-{{- end }}
 <link rel="icon" href="{{ "favicon.ico" | relURL }}" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="{{ "favicon-32x32.png" | relURL }}">
 <link rel="icon" type="image/png" sizes="16x16" href="{{ "favicon-16x16.png" | relURL }}">
@@ -42,26 +28,73 @@
 <div class="sheet">
   {{ partial "header.html" . }}
   <main id="main" tabindex="-1">
+    {{- if .IsHome }}
+    <button class="desk-btn" type="button" id="desk-down">Put down</button>{{/* the desk's: first Tab after the lift focuses main */}}
+    {{- end }}
     {{ block "main" . }}{{ end }}
   </main>
   {{ partial "footer.html" . }}
 </div>
 {{- if .IsHome }}
-<div id="desk" aria-hidden="true" data-race-setup="{{ with site.GetPage "/docs/race-setup" }}{{ .RelPermalink }}{{ end }}"></div>
-<button class="desk-btn" type="button" id="desk-open">Open the setup sheet</button>
-<ul id="desk-props" aria-label="On the desk"></ul>
-<button class="desk-btn" type="button" id="desk-down">Put down</button>
-<p id="desk-toast" role="status" aria-live="polite"></p>
-<p id="desk-note" aria-hidden="true"></p>
-<script type="module" src="{{ "js/desk.js" | relURL }}"></script>
+{{- /* the desk (DESIGN.md, Desk): only its controls are in the page; the script loads after the capability check below */}}
+<section id="desk-ui" aria-labelledby="desk-h">
+  <h1 id="desk-h">{{ site.Title }}</h1>
+  <div id="desk-actions">
+    <button class="desk-btn" type="button" id="desk-open">Open the setup sheet</button>
+    <a class="desk-btn" href="{{ (site.GetPage "/docs/getting-started").RelPermalink }}#install">Install</a>
+  </div>
+  <ul id="desk-props" aria-label="On the desk"></ul>
+  <p id="desk-toast" role="status" aria-live="polite"></p>
+  <p id="desk-note" aria-hidden="true"></p>
+</section>
+{{- $three := resources.Get "js/vendor/three.desk.min.js" | fingerprint }}
+{{- $opts := dict "targetPath" "js/desk.min.js" "minify" true "format" "esm" "target" "es2020" "externals" (slice "three")
+      "defines" (dict "LAYOUT_EDITOR" (cond hugo.IsProduction "false" "true")) }}
+{{- $desk := resources.Get "js/desk.js" | js.Build $opts | fingerprint }}
+{{- $video := resources.Get "video/monitor.mp4" | fingerprint }}
+{{- /* the clipboard's handwritten notes: [text, x, ink, mark] (desk.js drawNotes), values from data/beat.yaml */}}
+{{- $b := partial "beat.html" . }}
+{{- $tires := index $b "Tyres" }}{{ $res := index $b "Power restrictor" }}{{ $pp := index $b "PP" }}
+{{- $notes := slice
+  (slice "Daytona Tri-Oval" 40 "pen" "u")
+  (slice "Slow sheet -> lobby" 44 "pen")
+  (slice "Fast sheet -> Start" 44 "pen")
+  (slice "never race on Slow!" 70 "pencil" "u")
+  (slice (printf "%s (Slow)" $tires.slow) 40 "pencil")
+  (slice (printf "%s (Fast)" $tires.fast) 40 "pencil")
+  (slice (printf "Restrictor %s %s" (replace $res.fast " " "") (replace $res.slow " " "")) 56 "pen" "x")
+  (slice (printf "Ballast %s (Slow)" (index $b "Ballast").slow) 36 "pen")
+  (slice (printf "Power %s -> %s" (index $b "Power").slow (index $b "Power").fast) 48 "pencil")
+  (slice (printf "PP %s -> %s" $pp.slow $pp.fast) 60 "pen" "o") }}
+<div id="desk" aria-hidden="true" data-race-setup="{{ (site.GetPage "/docs/race-setup").RelPermalink }}" data-video="{{ $video.RelPermalink }}" data-notes="{{ $notes | jsonify }}"></div>
+<script type="importmap">{{ dict "imports" (dict "three" $three.RelPermalink) "integrity" (dict $three.RelPermalink $three.Data.Integrity $desk.RelPermalink $desk.Data.Integrity) | jsonify | safeHTML }}</script>
+<script>
+  (function () { /* the desk: a wide window (--desk-min) and WebGL, else the plain sheet; desk.js shows it once drawn */
+    var r = document.documentElement, late = false;
+    var wide = matchMedia('(min-width: ' + getComputedStyle(r).getPropertyValue('--desk-min').trim() + ')');
+    function go() {
+      if (!wide.matches) { late = true; return; } // narrow: maybe later, if the window grows
+      wide.removeEventListener('change', go);
+      try {
+        var g = document.createElement('canvas'), x = g.getContext('webgl2') || g.getContext('webgl');
+        if (!x) return;
+        var l = x.getExtension('WEBGL_lose_context'); if (l) l.loseContext();
+      } catch (e) { return; }
+      r.classList.add('desk-ok');
+      Promise.all([import('three'), import({{ $desk.RelPermalink }})])
+        .then(function (m) { m[1].default(late); }, function () { r.classList.remove('desk-ok'); });
+    }
+    wide.addEventListener('change', go);
+    go();
+  })();
+</script>
 {{- end }}
 <script>
   (function () {
     var r = document.documentElement, b = document.getElementById('theme');
     function label() {
       var d = r.dataset.theme === 'dark';
-      b.textContent = d ? 'Lights off' : 'Lights on'; // names the current state
-      b.setAttribute('aria-pressed', String(!d)); // label "Lights": pressed = lights on
+      b.textContent = d ? 'Lights off' : 'Lights on'; // names the current state; also its accessible name
     }
     b.addEventListener('click', function () {
       r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -73,6 +106,28 @@
       if (!t) { r.dataset.theme = e.matches ? 'dark' : 'light'; label(); }
     });
     label();
+    b.hidden = false; // without JS it could do nothing
+
+    // a table or code slip too wide for the column scrolls: only then is it a region, focusable by keyboard and
+    // named after the heading above it ("Install table", "Install code 2")
+    function heading(el) {
+      for (var n = el; n && n !== document.body; n = n.parentElement)
+        for (var p = n.previousElementSibling; p; p = p.previousElementSibling) if (/^H[1-6]$/.test(p.tagName)) return p.textContent.trim();
+      return document.title;
+    }
+    function tables() {
+      var seen = {};
+      document.querySelectorAll('.table-wrap, .slip pre').forEach(function (w) {
+        var h = heading(w.closest('.slip') || w) + (w.tagName === 'PRE' ? ' code' : ' table'); seen[h] = (seen[h] || 0) + 1;
+        if (w.scrollWidth > w.clientWidth) {
+          w.setAttribute('role', 'region'); w.tabIndex = 0;
+          w.setAttribute('aria-label', h + (seen[h] > 1 ? ' ' + seen[h] : ''));
+        } else { w.removeAttribute('role'); w.removeAttribute('tabindex'); w.removeAttribute('aria-label'); }
+      });
+    }
+    tables();
+    addEventListener('resize', tables);
+    if (document.fonts) document.fonts.ready.then(tables);
 
     document.querySelectorAll('[data-view]').forEach(function (sec) {
       var seg = sec.querySelector('.seg'), note = sec.querySelector('.view-note');
@@ -83,6 +138,7 @@
           sec.dataset.view = btn.dataset.v;
           seg.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === btn)); });
           note.textContent = notes[btn.dataset.v];
+          tables();
         });
       });
     });

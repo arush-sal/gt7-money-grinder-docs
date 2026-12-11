@@ -15,6 +15,10 @@
   --body: "Barlow", system-ui, sans-serif;
   --type: "Courier Prime", ui-monospace, monospace;
   --hand: "Caveat", cursive;
+  /* the desk (home): from this width up, and the lifted sheet's width. Read by baseof.html and desk.js;
+     @media rules cannot use a variable, so the 1040 / 1041 px queries below repeat it. */
+  --desk-min: 1041px;
+  --sheet-max: 1320px;
   color-scheme: light;
 }
 [data-theme="dark"] {
@@ -46,7 +50,8 @@ img, svg { max-width: 100%; }
 .skip:focus { top: 12px; }
 
 .hl { color: var(--hl-ink); padding: 0 .25em; margin: 0 -.1em;
-      background: linear-gradient(100deg, transparent .2em, var(--hl) .35em, var(--hl) calc(100% - .3em), transparent calc(100% - .15em)) 0 60% / 100% 78% no-repeat; }
+      background: linear-gradient(100deg, transparent .05em, var(--hl) .2em, var(--hl) calc(100% - .2em), transparent calc(100% - .05em)) 0 60% / 100% 78% no-repeat; }
+[data-theme="dark"] .hl { background-size: 100% 100%; } /* dark ink on a dark sheet: the band covers every glyph */
 .note { font: 700 28px/1.1 var(--hand); color: var(--pen); transform: rotate(-2deg); margin: 0; }
 .note.red, .red .note { color: var(--redpen); }
 .note svg { display: block; margin-top: 4px; }
@@ -60,7 +65,7 @@ img, svg { max-width: 100%; }
   background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: 24px 24px;
   box-shadow: 0 1px 0 rgba(0,0,0,.08), 0 14px 30px -18px rgba(0,0,0,.45);
-  /* the paper fills the window; the content keeps its 1200 px column, centred (user, 2026-12-08) */
+  /* the paper fills the window; the content keeps its 1200 px column, centered (user, 2026-12-08) */
   padding: 28px max(56px, calc((100% - 1200px) / 2)) 40px max(64px, calc((100% - 1200px) / 2));
 }
 .sheet::before { /* punch holes */
@@ -74,6 +79,7 @@ img, svg { max-width: 100%; }
 .brand img { width: 34px; height: 34px; }
 .gh { margin-left: auto; font: 600 18px/1 var(--cond); letter-spacing: .03em; color: var(--muted); text-decoration: none; }
 .gh:hover { color: var(--ink); }
+.toggle[hidden] { display: none; } /* shown by the script: without JS it could do nothing */
 .toggle { font: 600 16px/1 var(--cond); letter-spacing: .04em; color: var(--ink); background: transparent; border: 1.5px solid var(--ink); padding: 8px 12px; cursor: pointer; }
 .toc { display: flex; flex-wrap: wrap; gap: 6px 26px; list-style: none; margin: 0; padding: 14px 0 12px; font: 600 18px/1.2 var(--cond); letter-spacing: .03em; counter-reset: ch; }
 .toc li { counter-increment: ch; }
@@ -172,13 +178,17 @@ h3 { font: 800 30px/1 var(--cond); text-transform: uppercase; margin: 0; }
 ol.index a::before { content: counter(list-item); display: inline-grid; place-items: center; width: 34px; height: 34px; margin-right: 12px; background: var(--ink); color: var(--paper); font-size: 24px; vertical-align: 2px; }
 .index-h { margin: 56px 0 14px; }
 .entrance + .index { border-top: 0; }
+/* contents list on long chapters, set like the chapter list */
+.contents { margin: -14px 0 32px; }
+.contents small { display: block; font: 600 13px/1 var(--cond); letter-spacing: .08em; color: var(--muted); margin-bottom: 8px; }
+.contents a { text-decoration: none; color: var(--muted); }
+.contents a:hover { color: var(--ink); }
+.contents ul { display: flex; flex-wrap: wrap; gap: 6px 26px; list-style: none; margin: 0; padding: 0; font: 600 18px/1.2 var(--cond); letter-spacing: .03em; }
 
-/* prose: text column with a right margin for notes */
+/* prose: one text column (a grid, so margins do not collapse); margin notes sit inline */
 .prose { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
-.prose > * { grid-column: 1; }
-.prose > .table-wrap, .prose > .slip, .prose > .setup-sec { grid-column: 1 / -1; }
 .prose > p, .prose > ul, .prose > ol { margin: 0 0 18px; }
-.prose > h2 { margin: 48px 0 18px; padding-top: 14px; border-top: 3px solid var(--ink); grid-column: 1 / -1; }
+.prose > h2 { margin: 48px 0 18px; padding-top: 14px; border-top: 3px solid var(--ink); }
 .prose > h3 { margin: 32px 0 14px; }
 .prose > :first-child { margin-top: 0; }
 .prose li { margin-bottom: 8px; }
@@ -190,7 +200,7 @@ ol.index a::before { content: counter(list-item); display: inline-grid; place-it
 .prose > ol > li::before { content: counter(list-item); position: absolute; left: 0; top: -1px; display: grid; place-items: center; width: 30px; height: 30px; background: var(--ink); color: var(--paper); font: 800 21px/1 var(--cond); }
 
 /* margin note: red pen for warnings and "to be completed", blue pen for asides */
-.margin-note { grid-column: 1; align-self: start; border-left: 1.5px solid var(--redpen); padding: 2px 0 6px 24px; margin: 0 0 24px; }
+.margin-note { border-left: 1.5px solid var(--redpen); padding: 2px 0 6px 24px; margin: 0 0 24px; }
 .margin-note .note p { margin: 0 0 8px; }
 .margin-note .note code { font-size: .7em; }
 
@@ -253,18 +263,18 @@ td code, th code { font-size: 1em; }
   .gh { display: none; }
   .toggle { margin-left: auto; }
   .toc { gap: 6px 18px; font-size: 17px; }
-  .boxes { grid-template-columns: 1fr 1fr; gap: 1.5px; background: var(--ink); }
-  .boxes div { border: 0; background: var(--paper); }
-  .boxes div:first-child { grid-column: 1 / -1; }
-  .boxes span { font-size: 18px; }
+  /* one compact row: CHAPTER repeats the h1 just below it, REV is for maintainers */
+  .boxes { display: flex; }
+  .boxes div { flex: 1 1 auto; }
+  .boxes div:first-child, .boxes div:nth-child(3) { display: none; }
+  .boxes div:nth-child(2) { border-left: 0; }
+  .boxes span { font-size: 16px; white-space: nowrap; }
   h1 { font-size: 64px; }
   h2 { font-size: 36px; }
   h3 { font-size: 26px; }
   .note { font-size: 25px; }
   .lede { font-size: 18px; }
-  .hero, .night, .setup-grid, .route, .prose { grid-template-columns: minmax(0, 1fr); gap: 32px; }
-  .prose { gap: 0; }
-  .prose > *, .margin-note { grid-column: 1; grid-row: auto; }
+  .hero, .night, .setup-grid, .route { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .hero { padding-top: 36px; }
   .sign { padding: 22px 22px 20px; transform: none; }
   .sign::before { inset: 4px 0 -4px 3px; }
@@ -276,7 +286,7 @@ td code, th code { font-size: 1em; }
   .stops li { padding: 0 0 0 48px; }
   .stops .end { right: auto; left: -2px; top: auto; bottom: -26px; transform: rotate(90deg); }
   .stops li:last-child { margin-bottom: 18px; }
-  .chapter { padding-top: 32px; }
+  .chapter { padding-top: 24px; }
   .entrance { grid-template-columns: 1fr; gap: 10px; }
   .entrance svg { width: 72px; height: 58px; }
   .entrance h1 { font-size: min(64px, 10.5vw); overflow-wrap: break-word; }
@@ -317,9 +327,11 @@ td code, th code { font-size: 1em; }
    then the desk fades in (html.desk-in, .4 s) and stays (html.desk). Lifted, the sheet is the original 1320 px sheet. */
 @media screen and (min-width: 1041px) {
   body.home { padding: 40px 0 64px; }
-  .home .sheet { max-width: 1320px; margin: 0 auto; padding: 28px 56px 40px 64px; }
+  .home .sheet { max-width: var(--sheet-max); margin: 0 auto; padding: 28px 56px 40px 64px; }
 }
-#desk, .desk-btn, #desk-toast, #desk-props, #desk-note { display: none; }
+#desk, .desk-btn, #desk-ui, #desk-h, #desk-actions, #desk-toast, #desk-props, #desk-note { display: none; }
+.desk-ready #desk-ui { display: block; } /* the desk's controls and live region: a landmark named by its h1 */
+.desk #desk-h { display: block; position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .desk-ok #desk { display: block; position: fixed; inset: 0; z-index: 5; opacity: 0; visibility: hidden; transition: opacity .12s, visibility 0s .12s; }
 .desk-in #desk { opacity: 1; visibility: visible; transition: opacity .4s; }
 .desk #desk { opacity: 1; visibility: visible; transition: none; } /* in at once (the sheet is already in place), out as a short crossfade */
@@ -330,8 +342,11 @@ html.desk { overflow: hidden; }
 .desk #theme { visibility: visible; position: fixed; top: 24px; right: 24px; z-index: 6; background: var(--paper); }
 .desk-btn { position: fixed; z-index: 6; font: 700 21px/1 var(--cond); letter-spacing: .04em; text-transform: uppercase; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); padding: 12px 18px; cursor: pointer; text-decoration: none; box-shadow: 0 10px 24px -14px rgba(0,0,0,.6); }
 .desk-ready #desk-down { display: block; right: 24px; bottom: 24px; }
-.desk #desk-down { display: none; }
-.desk #desk-open { display: block; left: 50%; bottom: 32px; transform: translateX(-50%); }
+.desk #desk-down, .measuring #desk-down { display: none; }
+html.desk-ready:not(.desk) { scroll-padding-bottom: 96px; } /* focus never lands under Put down */
+.desk-ready body.home { padding-bottom: 104px; }
+.desk #desk-actions { display: flex; gap: 12px; position: fixed; z-index: 6; left: 50%; bottom: 32px; transform: translateX(-50%); }
+#desk-actions .desk-btn { display: block; position: static; }
 /* the props as buttons for keyboard users: hidden until focused, then shown bottom left */
 .desk #desk-props { display: block; position: fixed; z-index: 6; left: 24px; bottom: 32px; margin: 0; padding: 0; list-style: none; }
 #desk-props .desk-btn { display: block; position: static; }
@@ -360,7 +375,7 @@ html.desk { overflow: hidden; }
   @page { margin: 14mm; }
   body { padding: 0; font-size: 11pt; }
   .sheet { max-width: none; padding: 0; box-shadow: none; background: none; }
-  #desk, .desk-btn, #desk-toast, #desk-props, #desk-note { display: none !important; }
+  #desk, .desk-btn, #desk-ui { display: none !important; }
   html.desk { overflow: visible; }
   .desk .sheet { visibility: visible; }
   .sheet::before, .skip, .toggle, .gh, nav[aria-label="Chapters"], .seg, .view-note, .onward svg { display: none; }
@@ -379,7 +394,7 @@ html.desk { overflow: hidden; }
   thead th, tbody th[scope="row"], td { font-size: 10pt; padding: 5px 8px; }
   .margin-note { margin: 0 0 14px; }
   tr, .slip, .stamp, .margin-note, .sign { break-inside: avoid; }
-  .slip, .slip figcaption { background: #fff; color: #000; }
+  .slip { --term-bg: #fff; --term-bar: #fff; --term-fg: #000; --term-dim: #000; } /* all code prints black */
   .slip pre { white-space: pre-wrap; overflow: visible; background: none; color: #000; text-shadow: none; }
   .table-wrap { overflow: visible; }
   .prose a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; color: var(--muted); word-break: break-all; }

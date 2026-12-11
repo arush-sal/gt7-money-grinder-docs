@@ -12,6 +12,6 @@ build:
 test:
 	bash tests/test_build.sh
 
-# rebuild static/js/vendor/three.desk.min.js (needs node/npm)
+# rebuild assets/js/vendor/three.desk.min.js (needs node/npm)
 three:
 	scripts/build-three.sh

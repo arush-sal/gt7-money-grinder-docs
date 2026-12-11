@@ -11,10 +11,11 @@ out=${1:-$tmp/prod}
 
 fail=0
 need() { [[ -e "$out/$1" ]] || { echo "missing: $1" >&2; fail=1; }; }
-for f in index.html docs/index.html LICENSE.txt THIRD_PARTY_NOTICES.txt robots.txt sitemap.xml CNAME \
-  js/desk.js js/vendor/three.desk.min.js; do need "$f"; done
+for f in index.html docs/index.html LICENSE.txt THIRD_PARTY_NOTICES.txt robots.txt sitemap.xml CNAME; do need "$f"; done
 for c in getting-started configuration race-setup troubleshooting faq license; do need "docs/$c/index.html"; done
-compgen -G "$out/video/monitor-*.mp4" >/dev/null || { echo "missing: video/monitor-*.mp4" >&2; fail=1; }
+for g in js/desk.min.*.js js/vendor/three.desk.min.*.js video/monitor.*.mp4; do
+  compgen -G "$out/$g" >/dev/null || { echo "missing: fingerprinted $g" >&2; fail=1; }
+done
 compgen -G "$out/css/site.min.*.css" >/dev/null || { echo "missing: fingerprinted css/site.min.*.css" >&2; fail=1; }
 [[ "$(cat "$out/CNAME" 2>/dev/null)" == "gt7-money-grinder.aru.sh" ]] || { echo "CNAME content wrong" >&2; fail=1; }
 grep -q "<loc>${LIVE}docs/</loc>" "$out/sitemap.xml" 2>/dev/null || { echo "production sitemap lacks $LIVE" >&2; fail=1; }
