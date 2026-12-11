@@ -1,0 +1,10 @@
+{
+  "name": "gt7-money-grinder-docs-ci",
+  "private": true,
+  "description": "CI-only tooling (HTML validation, accessibility scan); the site itself has no JavaScript build",
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "html-validate": "11.28.0",
+    "playwright": "1.66.0"
+  }
+}

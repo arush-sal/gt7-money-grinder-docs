@@ -59,7 +59,55 @@ jobs:
           HUGO_CACHEDIR: ${{ runner.temp }}/hugo-cache
         run: hugo --minify --environment "$HUGO_ENVIRONMENT" --gc
       - name: Test # the built output itself: what is tested is what deploys
-        run: bash tests/test_build.sh public
+        run: for t in tests/test_*.sh; do echo "== $t"; bash "$t" public; done
+      - name: three.js symbols # desk.js and scripts/three-entry.js agree
+        run: bash scripts/check-three-symbols.sh
+      - name: Documented gt7mg version # equals the one the live installer pins
+        run: bash scripts/check-version.sh
+      # CI tools: release binaries, sha256 verified (no third-party actions)
+      - name: Install lychee, actionlint and zizmor
+        env:
+          LYCHEE: v0.24.2
+          ACTIONLINT: 1.7.12
+          ZIZMOR: v1.33.1
+          ZIZMOR_SHA256: 3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43 # no published checksum file: pinned here
+        run: |
+          mkdir -p "$RUNNER_TEMP/tools/bin"
+          cd "$RUNNER_TEMP/tools"
+          lychee_tar=lychee-x86_64-unknown-linux-gnu.tar.gz
+          curl -fsSLO "https://github.com/lycheeverse/lychee/releases/download/lychee-${LYCHEE}/$lychee_tar"
+          curl -fsSLO "https://github.com/lycheeverse/lychee/releases/download/lychee-${LYCHEE}/$lychee_tar.sha256"
+          sha256sum -c "$lychee_tar.sha256"
+          tar -xzf "$lychee_tar" -C bin --strip-components=1 lychee-x86_64-unknown-linux-gnu/lychee
+          al_tar="actionlint_${ACTIONLINT}_linux_amd64.tar.gz"
+          curl -fsSLO "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT}/$al_tar"
+          curl -fsSLO "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT}/actionlint_${ACTIONLINT}_checksums.txt"
+          grep -F " $al_tar" "actionlint_${ACTIONLINT}_checksums.txt" | sha256sum -c -
+          tar -xzf "$al_tar" -C bin actionlint
+          z_tar=zizmor-x86_64-unknown-linux-gnu.tar.gz
+          curl -fsSLO "https://github.com/zizmorcore/zizmor/releases/download/${ZIZMOR}/$z_tar"
+          echo "$ZIZMOR_SHA256  $z_tar" | sha256sum -c -
+          tar -xzf "$z_tar" -C bin zizmor
+          echo "$RUNNER_TEMP/tools/bin" >> "$GITHUB_PATH"
+      - name: Lint workflows
+        run: |
+          actionlint
+          zizmor --offline --no-progress .github/workflows
+      - name: Check links # internal: offline against the build; external: retried, 429 accepted
+        working-directory: public
+        run: |
+          lychee --root-dir "$PWD" --no-progress --max-retries 3 --retry-wait-time 5 --accept '200..=299,429' \
+            --exclude '^https://gt7-money-grinder\.aru\.sh/' --exclude '/edit/master/' './**/*.html' # own pages: not deployed yet on a PR; edit links: new files 404 until merged
+      - name: Set up Node packages
+        run: npm ci --no-audit --no-fund
+      - name: Validate HTML # the unminified build (the minifier drops attribute quotes)
+        run: |
+          hugo --environment "$HUGO_ENVIRONMENT" -d "$RUNNER_TEMP/html"
+          npx html-validate -c .htmlvalidate.json "$RUNNER_TEMP/html/**/*.html"
+      - name: Accessibility (axe)
+        run: |
+          npx playwright install --with-deps chromium
+          node scripts/axe.mjs public
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: public
