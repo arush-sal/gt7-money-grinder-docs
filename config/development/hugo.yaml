@@ -1,0 +1,3 @@
+# `hugo server` (make serve): drafts and future-dated pages show up
+buildDrafts: true
+buildFuture: true

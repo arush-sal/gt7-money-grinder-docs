@@ -1,0 +1,2 @@
+# `hugo` builds (CI deploys this): the live site
+baseURL: https://gt7-money-grinder.aru.sh/

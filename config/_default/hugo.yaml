@@ -1,4 +1,5 @@
-baseURL: https://gt7-money-grinder.aru.sh/
+# shared by every environment; config/production (hugo, CI) and config/development (hugo server) add to it
+baseURL: http://localhost:1313/
 title: GT7 Money Grinder
 locale: en-US
 enableRobotsTXT: true
