@@ -1,0 +1,26 @@
+baseURL: https://gt7-money-grinder.aru.sh/
+title: GT7 Money Grinder
+locale: en-US
+enableRobotsTXT: true
+enableGitInfo: true
+disableKinds: [taxonomy, term, rss]
+
+markup:
+  goldmark:
+    renderer:
+      unsafe: true
+
+params:
+  description: Grinds Gran Turismo 7 credits unattended over PS5 Remote Play, race after race.
+  docsRepo: https://github.com/arush-sal/gt7-money-grinder-docs  # the site source lives here: edits come in as pull requests
+
+# the licence files are served from the site itself; LICENSE and THIRD_PARTY_NOTICES.md here are copies of the program's
+module:
+  mounts:
+    - {source: content, target: content}
+    - {source: static, target: static}
+    - {source: layouts, target: layouts}
+    - {source: assets, target: assets}
+    - {source: data, target: data}
+    - {source: LICENSE, target: static/LICENSE.txt}
+    - {source: THIRD_PARTY_NOTICES.md, target: static/THIRD_PARTY_NOTICES.txt}

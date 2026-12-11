@@ -1,0 +1,51 @@
+{{- /* The Fast and Slow settings sheets side by side, from data/beat.yaml, with the Fast/Slow/Compare switch
+       and the "never race on Slow" stamp. Without JS both sheets show (Compare). */ -}}
+<section class="setup-sec" data-view="compare" aria-label="Fast and Slow sheets">
+  <div class="setup-grid">
+    <div>
+      <div class="seg" role="group" aria-label="Sheet" hidden>
+        <button type="button" data-v="fast" aria-pressed="false">Fast</button>
+        <button type="button" data-v="slow" aria-pressed="false">Slow</button>
+        <button type="button" data-v="compare" aria-pressed="true">Compare sheets</button>
+      </div>
+      <p class="view-note" aria-live="polite">Showing both sheets side by side.</p>
+      <div class="table-wrap">
+      <table class="setup">
+        <caption>Two values are front/rear.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Setting</th>
+            <th scope="col" class="f"><span class="hl">Fast</span> <small>race on this</small></th>
+            <th scope="col" class="s">Slow <small>lobby only</small></th>
+            <th scope="col" class="diff">Fast vs Slow</th>
+          </tr>
+        </thead>
+        {{- range hugo.Data.beat.groups }}
+        <tbody>
+          <tr><th scope="rowgroup" colspan="4">{{ upper .name }}</th></tr>
+          {{- range .rows }}
+          <tr{{ if .pp }} class="pp"{{ end }}><th scope="row">{{ .setting }}</th><td class="f">{{ if .hl }}<span class="hl">{{ .fast }}</span>{{ else }}{{ .fast }}{{ end }}</td><td class="s">{{ .slow }}</td><td class="diff">{{ .diff }}</td></tr>
+          {{- end }}
+        </tbody>
+        {{- end }}
+      </table>
+      </div>
+      <p class="foot-note">Comfort Hard tyres on Slow are this project's change from the video.</p>
+    </div>
+    <aside class="side" aria-label="Sheet rules">
+      <div class="stamp" role="note" aria-labelledby="stamp-h">
+        <svg viewBox="0 0 84 84" aria-hidden="true">
+          <circle cx="42" cy="42" r="36" fill="none" stroke="currentColor" stroke-width="8"/>
+          <path d="M17 17 L67 67" stroke="currentColor" stroke-width="7"/>
+          <text x="42" y="49" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="20" fill="currentColor" stroke="var(--paper)" stroke-width="4" paint-order="stroke">SLOW</text>
+        </svg>
+        <p id="stamp-h">Never race on Slow</p>
+      </div>
+      <p class="rule-text">Slow is only for getting into the lobby. It cannot win at PP 289.58. Switch to Fast before the grid.</p>
+      <ol class="order" aria-label="Which sheet when">
+        <li class="note">lobby: Slow<small>PP 289.58 gets the big reward</small></li>
+        <li class="note">race: Fast<small>PP 566.68 takes P1</small></li>
+      </ol>
+    </aside>
+  </div>
+</section>

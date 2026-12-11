@@ -1,0 +1,38 @@
+# Honda Beat '91 settings sheets, read from the author's game on 2026-12-03/05.
+# Two values are front/rear. hl marks the Fast values that matter.
+groups:
+  - name: Tyres
+    rows:
+      - {setting: Tyres, fast: Racing Soft, slow: Comfort Hard, diff: more grip, hl: true}
+  - name: Suspension
+    rows:
+      - {setting: Suspension, fast: Height-Adjustable Sports, slow: Normal, diff: adjustable}
+      - {setting: Body height, fast: 100/100, slow: 135/135, diff: 35 lower}
+      - {setting: Anti-roll bar, fast: 1/1, slow: 1/1, diff: same}
+      - {setting: "Damping, compression", fast: 30/30, slow: 45/45, diff: 15 softer}
+      - {setting: "Damping, expansion", fast: 45/45, slow: 60/60, diff: 15 softer}
+      - {setting: Natural frequency (Hz), fast: 2.20/2.35, slow: 1.40/1.55, diff: 0.80 stiffer}
+      - {setting: Camber, fast: 1.5/0.0, slow: 0.5/1.5, diff: "more front, none rear"}
+      - {setting: Toe, fast: 0.00/0.20, slow: 0.00/0.20, diff: same}
+  - name: Differential
+    rows:
+      - {setting: Differential, fast: Fully customisable, slow: Fully customisable, diff: same}
+      - {setting: Initial torque, fast: 0/30, slow: 0/5, diff: 25 more rear}
+      - {setting: Acceleration sensitivity, fast: 0/60, slow: 0/20, diff: 40 more rear}
+      - {setting: Braking sensitivity, fast: 0/60, slow: 0/0, diff: 60 more rear}
+      - {setting: Torque distribution (F:R), fast: "0:100", slow: "0:100", diff: same}
+  - name: Aero and weight
+    rows:
+      - {setting: Downforce, fast: 0/200, slow: 10/100, diff: rear doubled}
+      - {setting: Ballast, fast: 0 kg at -50, slow: 133 kg at 0, diff: 133 kg lighter}
+  - name: Power
+    rows:
+      - {setting: ECU, fast: "Fully customisable, output 100 %", slow: "Normal, output 100 %", diff: same output}
+      - {setting: Power restrictor, fast: 100 %, slow: 70 %, diff: full power, hl: true}
+      - {setting: Transmission, fast: "Fully customisable racing, top speed 500 km/h", slow: "Close-Ratio Low, top speed 140 km/h", diff: 360 km/h higher top speed}
+      - {setting: Nitrous output, fast: 70 %, slow: 40 %, diff: 30 points more}
+  - name: Result
+    rows:
+      - {setting: PP, fast: "566.68", slow: "289.58", diff: 277.10 higher, hl: true, pp: true}
+      - {setting: Power, fast: 535 BHP, slow: 285 BHP, diff: 250 BHP more}
+      - {setting: Weight, fast: 767 kg, slow: 900 kg, diff: 133 kg lighter}

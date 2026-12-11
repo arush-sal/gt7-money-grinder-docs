@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="{{ site.Language.Locale | default "en" }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} | {{ site.Title }}{{ end }}</title>
+<meta name="description" content="{{ .Description | default site.Params.description }}">
+<link rel="canonical" href="{{ .Permalink }}">
+<script>
+  (function () { /* before paint: stored choice, else the system */
+    var t = null; try { t = localStorage.getItem('theme'); } catch (e) {}
+    document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  })();
+</script>
+<meta name="color-scheme" content="light dark">
+{{- if .IsHome }}
+<script>
+  (function () { /* desk (home only): wide screen + WebGL, else the plain sheet; desk.js shows it once drawn */
+    var r = document.documentElement;
+    if (innerWidth < 1041) return;
+    try {
+      var g = document.createElement('canvas'), x = g.getContext('webgl2') || g.getContext('webgl');
+      if (!x) return;
+      var l = x.getExtension('WEBGL_lose_context'); if (l) l.loseContext();
+    } catch (e) { return; }
+    r.classList.add('desk-ok');
+  })();
+</script>
+{{- end }}
+<link rel="icon" href="{{ "favicon.ico" | relURL }}" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="{{ "favicon-32x32.png" | relURL }}">
+<link rel="icon" type="image/png" sizes="16x16" href="{{ "favicon-16x16.png" | relURL }}">
+<link rel="apple-touch-icon" href="{{ "apple-touch-icon.png" | relURL }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&family=Caveat:wght@500;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+{{ with resources.Get "css/site.css" | minify | fingerprint }}<link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">{{ end }}
+</head>
+<body{{ if .IsHome }} class="home"{{ end }}>
+<a class="skip" href="#main">Skip to content</a>
+{{ partial "defs.html" . }}
+<div class="sheet">
+  {{ partial "header.html" . }}
+  <main id="main" tabindex="-1">
+    {{ block "main" . }}{{ end }}
+  </main>
+  {{ partial "footer.html" . }}
+</div>
+{{- if .IsHome }}
+<div id="desk" aria-hidden="true" data-race-setup="{{ with site.GetPage "/docs/race-setup" }}{{ .RelPermalink }}{{ end }}"></div>
+<button class="desk-btn" type="button" id="desk-open">Open the setup sheet</button>
+<ul id="desk-props" aria-label="On the desk"></ul>
+<button class="desk-btn" type="button" id="desk-down">Put down</button>
+<p id="desk-toast" role="status" aria-live="polite"></p>
+<p id="desk-note" aria-hidden="true"></p>
+<script type="module" src="{{ "js/desk.js" | relURL }}"></script>
+{{- end }}
+<script>
+  (function () {
+    var r = document.documentElement, b = document.getElementById('theme');
+    function label() {
+      var d = r.dataset.theme === 'dark';
+      b.textContent = d ? 'Lights off' : 'Lights on'; // names the current state
+      b.setAttribute('aria-pressed', String(!d)); // label "Lights": pressed = lights on
+    }
+    b.addEventListener('click', function () {
+      r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('theme', r.dataset.theme); } catch (e) {}
+      label();
+    });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
+      var t = null; try { t = localStorage.getItem('theme'); } catch (x) {}
+      if (!t) { r.dataset.theme = e.matches ? 'dark' : 'light'; label(); }
+    });
+    label();
+
+    document.querySelectorAll('[data-view]').forEach(function (sec) {
+      var seg = sec.querySelector('.seg'), note = sec.querySelector('.view-note');
+      var notes = { fast: 'Showing the Fast sheet. Race on this one.', slow: 'Showing the Slow sheet. Lobby only, never race on it.', compare: 'Showing both sheets side by side.' };
+      seg.hidden = false;
+      seg.querySelectorAll('button').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          sec.dataset.view = btn.dataset.v;
+          seg.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === btn)); });
+          note.textContent = notes[btn.dataset.v];
+        });
+      });
+    });
+  })();
+</script>
+</body>
+</html>

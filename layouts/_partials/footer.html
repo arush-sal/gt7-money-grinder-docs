@@ -1,0 +1,5 @@
+<footer class="foot">
+  <div><small>NOTE</small>&copy; 2026 Arush Salil. <a href="{{ "LICENSE.txt" | relURL }}">BUSL 1.1</a>. Not affiliated with Sony Interactive Entertainment or Polyphony Digital.</div>
+  <div><small>DOCS</small><a href="{{ site.Params.docsRepo }}">Docs on GitHub</a></div>
+  <div><small>EDIT</small>{{ with .File }}<a href="{{ site.Params.docsRepo }}/issues/new?title={{ printf "Docs: %s" .Path | urlquery }}">Suggest an edit</a>{{ else }}Configure with <code>.env.local</code>{{ end }}</div>
+</footer>

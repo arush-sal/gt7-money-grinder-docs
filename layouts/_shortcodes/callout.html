@@ -1,0 +1,5 @@
+{{- /* A margin note in pen. type: info (blue pen), warning or todo (red pen). */ -}}
+{{- $red := in (slice "warning" "todo") (.Get "type") -}}
+<aside class="margin-note{{ if $red }} red{{ end }}" role="note">
+  <div class="note">{{ .Inner | strings.TrimSpace | .Page.RenderString (dict "display" "block") }}</div>
+</aside>

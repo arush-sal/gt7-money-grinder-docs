@@ -1,0 +1,11 @@
+{{- /* Route arrow at the end of a chapter: turns down into the next one. */ -}}
+{{- $chapters := partial "chapters.html" . -}}
+{{- $next := "" }}{{ range $i, $p := $chapters }}{{ if and (eq $p $) (lt (add $i 1) (len $chapters)) }}{{ $next = index $chapters (add $i 1) }}{{ end }}{{ end -}}
+<nav class="onward" aria-label="Next chapter">
+  <svg aria-hidden="true"><use href="#turn-down"/></svg>
+  {{- with $next }}
+  <div><small>NEXT</small><a href="{{ .RelPermalink }}">{{ .Title }}</a><span>{{ .Description }}</span></div>
+  {{- else }}
+  <div><small>END OF THE ROUTE</small><a href="{{ "/" | relURL }}">Back to the start</a><span>Install, verify, run</span></div>
+  {{- end }}
+</nav>

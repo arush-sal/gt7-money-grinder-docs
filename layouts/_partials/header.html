@@ -1,0 +1,25 @@
+{{- $chapters := partial "chapters.html" . -}}
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="{{ "/" | relURL }}"><img src="{{ "images/logo.png" | relURL }}" alt="" width="34" height="34">GT7 MONEY GRINDER</a>
+    <a class="gh" href="{{ site.Params.docsRepo }}">Docs on GitHub</a>
+    <button class="toggle" type="button" id="theme" aria-label="Lights" aria-pressed="true">Lights on</button>
+  </div>
+  <nav aria-label="Chapters">
+    <ol class="toc">
+      {{- range $chapters }}
+      <li><a href="{{ .RelPermalink }}"{{ if eq . $ }} aria-current="page"{{ end }}>{{ .LinkTitle }}</a></li>
+      {{- end }}
+    </ol>
+  </nav>
+  {{- if not .IsHome }}
+  {{- $n := 0 }}{{ range $i, $p := $chapters }}{{ if eq $p $ }}{{ $n = add $i 1 }}{{ end }}{{ end }}
+  <div class="boxes" role="group" aria-label="Sheet header">
+    <div><small>CHAPTER</small><span>{{ .Title }}</span></div>
+    <div><small>SHEET</small><span>{{ $n }} of {{ len $chapters }}</span></div>
+    <div><small>REV</small><span>{{ with .GitInfo }}{{ .AbbreviatedHash }}{{ else }}-{{ end }}</span></div>
+    <div><small>UPDATED</small><span>{{ .Lastmod.Format "2006-01-02" }}</span></div>
+    <div><small>READ</small><span>{{ .ReadingTime }} min</span></div>
+  </div>
+  {{- end }}
+</header>

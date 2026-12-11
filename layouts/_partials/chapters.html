@@ -1,0 +1,4 @@
+{{- /* The chapters in reading order: the docs overview, then its pages by weight. */ -}}
+{{- $docs := site.GetPage "/docs" -}}
+{{- $list := (slice $docs) | append $docs.RegularPages.ByWeight -}}
+{{- return $list -}}

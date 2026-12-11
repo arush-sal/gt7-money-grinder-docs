@@ -1,0 +1,21 @@
+{{ define "main" }}
+<article class="chapter">
+  <div class="entrance">
+    <svg aria-hidden="true"><use href="#turn"/></svg>
+    <div>
+      <h1>{{ .Title }}</h1>
+      {{ with .Description }}<p>{{ . }}</p>{{ end }}
+    </div>
+  </div>
+  <div class="prose">
+    {{ .Content }}
+  </div>
+  <h2 class="index-h">Chapters</h2>
+  <ol class="index" start="2">
+    {{- range .RegularPages.ByWeight }}
+    <li><a href="{{ .RelPermalink }}">{{ .Title }}</a><span>{{ .Description }}</span></li>
+    {{- end }}
+  </ol>
+  {{ partial "onward.html" . }}
+</article>
+{{ end }}

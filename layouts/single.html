@@ -1,0 +1,15 @@
+{{ define "main" }}
+<article class="chapter">
+  <div class="entrance">
+    <svg aria-hidden="true"><use href="#turn"/></svg>
+    <div>
+      <h1>{{ .Title }}</h1>
+      {{ with .Description }}<p>{{ . }}</p>{{ end }}
+    </div>
+  </div>
+  <div class="prose">
+    {{ .Content }}
+  </div>
+  {{ partial "onward.html" . }}
+</article>
+{{ end }}
