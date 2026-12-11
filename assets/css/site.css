@@ -56,6 +56,9 @@ img, svg { max-width: 100%; }
 .note.red, .red .note { color: var(--redpen); }
 .note svg { display: block; margin-top: 4px; }
 .ink { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.ink-go { stroke-width: 4; }
+.ink-stem { stroke-width: 12; stroke-linecap: butt; stroke-linejoin: miter; }
+.sprite { position: absolute; }
 .arrow-fill { fill: var(--hl); }
 .arrow-line { fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-linejoin: round; }
 
@@ -210,6 +213,7 @@ table { width: 100%; border-collapse: collapse; }
 caption { caption-side: bottom; text-align: left; padding-top: 10px; color: var(--muted); font-size: 16px; }
 thead th { font: 700 17px/1 var(--cond); letter-spacing: .08em; text-transform: uppercase; text-align: left; padding: 14px 12px 10px; border-bottom: 1.5px solid var(--ink); vertical-align: bottom; }
 tbody th[scope="row"] { text-align: left; font: 600 19px/1.3 var(--cond); letter-spacing: .02em; }
+.align-left { text-align: left; } .align-center { text-align: center; } .align-right { text-align: right; } /* markdown column alignment (render-table.html) */
 tbody th[scope="row"], td { padding: 9px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
 td { font: 400 18px/1.3 var(--type); }
 td + td, th + td { border-left: 1px solid var(--rule); }

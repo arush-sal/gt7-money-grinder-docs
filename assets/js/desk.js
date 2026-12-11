@@ -287,7 +287,7 @@ export default function init(late) {
       if (!c.hasAttribute('viewBox')) c.setAttribute('viewBox', `0 0 ${w} ${h}`);
       c.setAttribute('width', w * 3); c.setAttribute('height', h * 3);
       c.removeAttribute('class');
-      c.setAttribute('style', `color:${cs.color}`);
+      c.setAttribute('color', cs.color); // a presentation attribute: no inline style (CSP)
       const defs = document.createElementNS(NS, 'defs'), style = document.createElementNS(NS, 'style');
       style.textContent = svgCss;
       for (const u of c.querySelectorAll('use')) {
