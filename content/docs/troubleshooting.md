@@ -1,6 +1,6 @@
 ---
 title: Troubleshooting
-description: "verify failures and known problems"
+description: "Fixes for gt7mg verify failures and known problems on Ubuntu and Windows."
 weight: 7
 ---
 
@@ -60,4 +60,4 @@ running on the PS5? see the Garage log `rtps.log` in `runs`), `chiaki window not
 | Nothing happens in the game, keys go elsewhere, or `chiaki window not in front` | leave the PC unattended while gt7mg runs (no clicks or typing in other windows); turn off the screen saver and sleep; keep a Remote Desktop session connected and not minimized. The log line names the window that took the focus |
 | `chiaki-ng exited without a stream`, `runs\chiaki.log` says Vulkan and OpenGL failed | the PC has no working graphics driver (for example a virtual machine without a GPU): install the GPU driver |
 | `no telemetry frame within 10 s` on Windows | Windows Firewall blocks rtps (Garage): allow `rtps.exe` when asked, or in Windows Security > Firewall > Allow an app |
-| SmartScreen warns about `gt7mg.exe` | the executable is not code-signed: More info > Run anyway |
+| SmartScreen warns about `gt7mg.exe` | the executable is not code-signed, so Windows has no reputation for it. Check the file against the SHA256 pinned in `install.ps1` ([Verify the installer first](../getting-started/#verify-the-installer-first)); only if it matches, More info > Run anyway |

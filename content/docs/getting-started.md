@@ -1,6 +1,6 @@
 ---
 title: Getting started
-description: "Install, first run, stop"
+description: "Install GT7 Money Grinder on Ubuntu or Windows 11, run the first check, then start and stop a grind."
 weight: 2
 ---
 
@@ -68,6 +68,34 @@ gt7mg stop      # from another terminal; Ctrl+C works too
 top and in focus, and keys go to the focused window, so clicking or typing in another window can stop it between
 races. Turn off the screen saver and sleep, and keep a Remote Desktop session (if you use one) connected and not
 minimized. See [Troubleshooting](../troubleshooting/).
+
+### Verify the installer first
+
+The one-liners run a script from the web. To check it before it runs, download the pinned release copy, compare it
+with the published checksums, read it, then run it. Linux:
+
+```sh
+base=https://dl.aru.sh/gt7mg/v1.1.1
+curl -fsSLO "$base/install.sh" -O "$base/install.SHA256SUMS"
+sha256sum --ignore-missing -c install.SHA256SUMS
+less install.sh
+bash install.sh
+```
+
+Windows (PowerShell):
+
+```powershell
+$base = 'https://dl.aru.sh/gt7mg/v1.1.1'
+iwr "$base/install.ps1" -OutFile install.ps1
+iwr "$base/install.SHA256SUMS" -OutFile install.SHA256SUMS
+(Get-FileHash install.ps1 -Algorithm SHA256).Hash.ToLower()
+Get-Content install.SHA256SUMS
+notepad install.ps1
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+The hash printed by `Get-FileHash` must match the `install.ps1` line in `install.SHA256SUMS`. The script then
+downloads the gt7mg and Garage executables and checks each against a SHA256 pinned inside it.
 
 ## Garage
 
