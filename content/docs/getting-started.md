@@ -1,6 +1,6 @@
 ---
 title: Getting started
-description: "Install, first run, stop"
+description: "Install GT7 Money Grinder on Ubuntu or Windows 11, run the first check, then start and stop a grind."
 weight: 2
 ---
 
@@ -86,6 +86,33 @@ Once per PS5, Linux and Windows alike. gt7mg never does these steps.
   Playing Games** to **Don't Put in Rest Mode**.
 - **Language:** Settings > System > Language: English.
 - **GT7:** the car, the race and the controller settings in [Race setup](../race-setup/).
+
+### Verify the installer first
+
+The one-liners run a script from the web. To check it first, download the pinned release copy and its published
+checksums, read the script, and run it only if the checksum matches. Linux:
+
+```sh
+base=https://dl.aru.sh/gt7mg/v1.1.1
+curl -fsSLO "$base/install.sh" -O "$base/install.SHA256SUMS"
+less install.sh
+sha256sum --ignore-missing -c install.SHA256SUMS && bash install.sh
+```
+
+Windows (PowerShell):
+
+```powershell
+$base = 'https://dl.aru.sh/gt7mg/v1.1.1'
+iwr "$base/install.ps1" -OutFile install.ps1
+iwr "$base/install.SHA256SUMS" -OutFile install.SHA256SUMS
+notepad install.ps1    # read it
+$want = ((Select-String -Path install.SHA256SUMS -Pattern 'install\.ps1').Line -split '\s+')[0]
+$got = (Get-FileHash install.ps1 -Algorithm SHA256).Hash.ToLower()
+if ($got -ne $want) { throw "install.ps1 does not match install.SHA256SUMS" }
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+The script then downloads the gt7mg and Garage executables and checks each against a SHA256 pinned inside it.
 
 ## Garage
 

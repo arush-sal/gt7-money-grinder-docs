@@ -1,6 +1,6 @@
 ---
 title: FAQ
-description: "Other tracks, terms"
+description: "Answers about steering controls, background mode, other tracks and terms used by GT7 Money Grinder."
 weight: 8
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: Race setup
-description: "The car, the opponents and the race in GT7"
+description: "The GT7 car, tuned opponents, race settings and controls that GT7 Money Grinder expects."
 weight: 3
 ---
 

@@ -13,10 +13,13 @@ markup:
 
 params:
   description: Grinds Gran Turismo 7 credits unattended over PS5 Remote Play, race after race.
-  docsRepo: https://github.com/arush-sal/gt7-money-grinder-docs  # the site source lives here: edits come in as pull requests
+  docsRepo: https://github.com/arush-sal/gt7-money-grinder-docs  # public source: "Suggest an edit" opens the page's file on GitHub (edit/master/content/...)
+  gt7mgVersion: v1.1.1  # the gt7mg release these docs describe; CI checks it against the live installer
 
-# the licence files are served from the site itself; LICENSE and THIRD_PARTY_NOTICES.md here are copies of the program's
+# the licence files are served from the site itself; LICENSE (AGPLv3) and THIRD_PARTY_NOTICES.md describe this site
 module:
+  hugoVersion:
+    min: "0.172.0"
   mounts:
     - {source: content, target: content}
     - {source: static, target: static}

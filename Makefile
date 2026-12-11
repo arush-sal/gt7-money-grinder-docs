@@ -8,9 +8,10 @@ serve:
 build:
 	hugo --minify
 
-# build into a temporary directory and check the output
+# build once into a temporary directory and run every tests/test_*.sh against it
 test:
-	bash tests/test_build.sh
+	d=$$(mktemp -d) && trap 'rm -rf "$$d"' EXIT && hugo --minify --environment production -d "$$d" >/dev/null && \
+	for t in tests/test_*.sh; do echo "== $$t"; bash "$$t" "$$d" || exit 1; done && bash scripts/build-three.sh --check
 
 # rebuild assets/js/vendor/three.desk.min.js (needs node/npm)
 three:

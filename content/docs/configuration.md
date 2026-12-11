@@ -1,6 +1,6 @@
 ---
 title: Configuration
-description: "Environment, flags, logs"
+description: "Environment variables, installer and gt7mg flags, log files and exit codes for GT7 Money Grinder."
 weight: 6
 ---
 

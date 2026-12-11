@@ -1,16 +1,23 @@
 # Third-party notices
 
-Nothing third-party is vendored or redistributed. At runtime the scripts call these separately installed programs
-and libraries:
+This is the documentation site for GT7 Money Grinder. Its own content and theme are AGPL-3.0 (see LICENSE.txt).
+The site ships or loads the following third-party material.
+
+## Shipped with the site
 
 | Component | Use | License |
 |---|---|---|
-| [chiaki-ng](https://github.com/chiaki-ng/chiaki-ng) | PS5 Remote Play client | AGPL-3.0 |
-| [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) | screen text | Apache-2.0 |
-| [FFmpeg](https://ffmpeg.org) | screenshot conversion, grayscale pixels | LGPL-2.1+ / GPL-2.0+ (build dependent) |
-| [xdotool](https://github.com/jordansissel/xdotool) | window focus, key events | BSD-3-Clause |
-| xwd, xprop (X.Org) | window capture, active window | MIT/X11 |
-| Xvfb (X.Org) | private X display | MIT/X11 |
-| Mesa (lavapipe) | software Vulkan for chiaki on Xvfb | MIT |
+| [three.js](https://threejs.org) r187 (assets/js/vendor/three.desk.min.js, tree-shaken) | the homepage desk scene | MIT, text in static/js/vendor/three.LICENSE.txt |
+
+## Loaded from Google Fonts at runtime
+
+Not redistributed by this site; the browser fetches them from fonts.googleapis.com / fonts.gstatic.com.
+
+| Font family | License |
+|---|---|
+| [Barlow](https://github.com/jpt/barlow) | SIL Open Font License 1.1 |
+| [Barlow Condensed](https://github.com/jpt/barlow) | SIL Open Font License 1.1 |
+| [Caveat](https://github.com/googlefonts/caveat) | SIL Open Font License 1.1 |
+| [Courier Prime](https://github.com/quoteunquoteapps/CourierPrime) | SIL Open Font License 1.1 |
 
 Gran Turismo, PlayStation and PS5 are trademarks of Sony Interactive Entertainment Inc.

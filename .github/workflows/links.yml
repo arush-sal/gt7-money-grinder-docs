@@ -1,0 +1,38 @@
+name: Links and release
+
+# Checks that depend on the outside world (other sites, dl.aru.sh): scheduled, never part of the deploy gate.
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  external:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Documented gt7mg version # equals the one the live installer pins
+        run: bash scripts/check-version.sh
+      - name: Install lychee
+        env:
+          LYCHEE: v0.24.2
+        run: |
+          mkdir -p "$RUNNER_TEMP/tools/bin"
+          cd "$RUNNER_TEMP/tools"
+          lychee_tar=lychee-x86_64-unknown-linux-gnu.tar.gz
+          curl -fsSLO "https://github.com/lycheeverse/lychee/releases/download/lychee-${LYCHEE}/$lychee_tar"
+          curl -fsSLO "https://github.com/lycheeverse/lychee/releases/download/lychee-${LYCHEE}/$lychee_tar.sha256"
+          sha256sum -c "$lychee_tar.sha256"
+          tar -xzf "$lychee_tar" -C bin --strip-components=1 lychee-x86_64-unknown-linux-gnu/lychee
+          echo "$RUNNER_TEMP/tools/bin" >> "$GITHUB_PATH"
+      - name: Check external links # in the sources; retried, 429 accepted
+        run: |
+          lychee --root-dir "$PWD" --scheme http --scheme https --no-progress --max-retries 3 --retry-wait-time 5 --accept '200..=299,429' \
+            --exclude '^https?://localhost' --exclude '/edit/master/' --exclude '^https://gt7-money-grinder\.aru\.sh/' \
+            'content/**/*.md' 'data/**/*.yaml' 'layouts/**/*.html' README.md
