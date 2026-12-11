@@ -10,10 +10,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 env:
   HUGO_VERSION: 0.172.0
 
@@ -48,6 +44,9 @@ jobs:
   deploy:
     if: github.event_name != 'pull_request' # pull requests only build and test
     needs: build
+    concurrency: # deploys only: pull request builds never queue against them
+      group: pages
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
