@@ -23,14 +23,7 @@ jobs:
         with:
           fetch-depth: 0 # config/_default/hugo.yaml: enableGitInfo
           persist-credentials: false
-      - name: Cache Hugo
-        id: hugo-bin
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ runner.temp }}/hugo-bin
-          key: hugo-bin-${{ runner.os }}-${{ env.HUGO_VERSION }}
-      - name: Install Hugo
-        if: steps.hugo-bin.outputs.cache-hit != 'true'
+      - name: Install Hugo # downloaded and checksum-verified on every run (no cache)
         run: |
           base="https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}"
           tar_name="hugo_${HUGO_VERSION}_linux-amd64.tar.gz"
@@ -40,23 +33,9 @@ jobs:
           curl -fsSLO "$base/hugo_${HUGO_VERSION}_checksums.txt"
           grep -F " $tar_name" "hugo_${HUGO_VERSION}_checksums.txt" | sha256sum -c -
           tar -xzf "$tar_name" -C hugo-bin hugo
-      - name: Put Hugo on PATH
-        run: |
           echo "$RUNNER_TEMP/hugo-bin" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/hugo-bin/hugo" version
-      # Hugo's file cache (getresource, images, modules) and resources/_gen (processed CSS):
-      # restored from the newest earlier run, saved fresh every run
-      - name: Cache Hugo resources
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ${{ runner.temp }}/hugo-cache
-            resources/_gen
-          key: hugo-res-${{ runner.os }}-${{ env.HUGO_VERSION }}-${{ github.run_id }}
-          restore-keys: hugo-res-${{ runner.os }}-${{ env.HUGO_VERSION }}-
       - name: Build
-        env:
-          HUGO_CACHEDIR: ${{ runner.temp }}/hugo-cache
         run: hugo --minify --environment "$HUGO_ENVIRONMENT" --gc
       - name: Test # the built output itself: what is tested is what deploys
         run: for t in tests/test_*.sh; do echo "== $t"; bash "$t" public; done
