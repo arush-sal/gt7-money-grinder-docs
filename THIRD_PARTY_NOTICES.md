@@ -5,7 +5,7 @@ and libraries:
 
 | Component | Use | License |
 |---|---|---|
-| [chiaki-ng](https://github.com/streetpea/chiaki-ng) | PS5 Remote Play client | AGPL-3.0 |
+| [chiaki-ng](https://github.com/chiaki-ng/chiaki-ng) | PS5 Remote Play client | AGPL-3.0 |
 | [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) | screen text | Apache-2.0 |
 | [FFmpeg](https://ffmpeg.org) | screenshot conversion, grayscale pixels | LGPL-2.1+ / GPL-2.0+ (build dependent) |
 | [xdotool](https://github.com/jordansissel/xdotool) | window focus, key events | BSD-3-Clause |

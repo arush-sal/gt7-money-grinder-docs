@@ -10,7 +10,12 @@ would ignore it.
 **What does `--background` do?** Linux only: it runs chiaki-ng on a hidden private display, so nothing can steal its focus and
 GNOME needs no click. The PS5 still shows the game on its own screen.
 
-**Is this allowed by GT7 / PlayStation terms?** Check them yourself; use at your own risk.
+**Is this allowed by GT7 / PlayStation terms?** Check them yourself. Automated, unattended play may break them, and
+your PSN account is what is at risk. gt7mg comes with no warranty: use it at your own risk.
+
+**Does the PS5 go to rest when gt7mg stops?** No. gt7mg closes chiaki-ng without putting the PS5 to rest, and the
+[PS5 setup](../getting-started/#ps5-setup) keeps it out of rest mode while a game runs, so it stays on. Put it to rest
+yourself.
 
 **Other tracks?** Not yet. Only Daytona Tri-Oval is supported.
 

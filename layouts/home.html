@@ -27,7 +27,7 @@
   <h2 id="route-h">Your route</h2>
   <ol class="stops">
     <li><a href="{{ $gs.RelPermalink }}">Your computer</a><span>The bot runs here</span></li>
-    <li><a href="{{ $gs.RelPermalink }}#first-run">Remote Play</a><span>Connect to the PS5</span></li>
+    <li><a href="{{ $gs.RelPermalink }}#ps5-setup">Remote Play</a><span>Connect to the PS5</span></li>
     <li><a href="{{ (site.GetPage "/docs/race-setup").RelPermalink }}">Race setup</a><span>Car, opponents, race</span></li>
     <li><a href="{{ $gs.RelPermalink }}#first-run">First run</a><span><code>gt7mg run</code>, then bed</span><svg class="end" viewBox="0 0 34 28" aria-hidden="true"><path d="M4 2 L32 14 L4 26 Z" fill="currentColor"/></svg></li>
   </ol>
@@ -36,7 +36,7 @@
 <section class="night" id="overnight" aria-labelledby="night-h">
   <div>
     <h2 id="night-h">Overnight run</h2>
-    <p>Enter the lobby on the low-PP sheet, switch to the race sheet, drive the race on the outer wall and retry.</p>
+    <p>You enter the lobby on the low-PP sheet and switch to the race sheet, once. gt7mg drives the race on the outer wall, retries and drives again.</p>
     <h3>Status</h3>
     {{ .Content }}
   </div>
