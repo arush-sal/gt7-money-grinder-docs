@@ -7,8 +7,16 @@ weight: 6
 ## Environment and .env.local
 
 `.env.local` (the installer writes it): `KEY=VALUE` lines, quotes
-optional, `#` comments. Its values override the environment. gt7mg reads it from the current folder: run it from the
-`~/.gt7mg` on Linux, from `%USERPROFILE%\gt7mg` after the Windows install.
+optional, `#` comments. Its values override the environment. gt7mg reads it from the current folder: run it from
+`~/.gt7mg` on Linux, from `%USERPROFILE%\gt7mg` after the Windows install. A missing file is not an error: `verify`
+then reports `PS5_HOST not set`.
+
+The two required lines, if you write it yourself (the nickname is the console's name in chiaki-ng):
+
+```sh
+PS5_HOST=192.168.1.50
+CHIAKI_NICK=PS5-123
+```
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -25,7 +33,7 @@ The same on both installers; Linux spells them `--dry-run`, Windows `-DryRun`.
 | Linux | Windows | Meaning |
 |---|---|---|
 | `--dry-run` | `-DryRun` | print what it would do, change nothing |
-| `--yes` | `-Yes` | Linux: `apt-get install -y` (it still asks `PS5_HOST` / `CHIAKI_NICK`). Windows: skips those two questions (write `.env.local` yourself) |
+| `--yes` | `-Yes` | Linux: `apt-get install -y` (it still asks `PS5_HOST` / `CHIAKI_NICK`). Windows: skips those two questions (write [`.env.local`](#environment-and-envlocal) yourself) |
 | `--skip-chiaki` | `-SkipChiaki` | do not install chiaki-ng |
 | `--skip-garage` | `-SkipGarage` | do not install Garage |
 | `-h`, `--help` | | usage |
@@ -42,35 +50,41 @@ curl -fsSL https://dl.aru.sh/gt7mg/install.sh | bash -s -- --dry-run
 
 ## gt7mg
 
-Commands: `run`, `verify`, `stop`. `gt7mg run` goes on until stopped, so it can be scheduled from outside.
+Commands: `run`, `verify`, `stop`, `version` (`gt7mg version` prints it). A bare `gt7mg`, or flags only, means `gt7mg run`.
+`gt7mg run` goes on until stopped, so it can be scheduled from outside. `verify` takes the same flags.
 
 | Flag | Default | Meaning |
 |---|---|---|
 | `--background` | off | Linux only: chiaki-ng on a hidden private display; default is the desktop |
 | `--log-level info\|verbose` | `info` | terminal detail: `info` is about a line per lap plus race start and result; `verbose` adds the debug lines |
 | `--resume-after DURATION` | `1s` | resumes a paused race (presses Continue) once it has been paused this long; `0` disables |
-| `--until HH:MM` | off | doesn't start a race that would end after this local time (today, else tomorrow); the last race is paid first, then exits with code 5 |
-
-Advanced driver options: `gt7mg run -- -h`.
+| `--until HH:MM` | off | doesn't start a race that would end after this local time (today, else tomorrow); the end is an estimate (27 min for the first race, then the last race's length plus 90 s); the last race is paid first, then it exits with code 5 and leaves GT7 in the lobby |
 
 ## Logs and files
 
 The terminal shows plain lines, e.g. `15:04:05 Lap 20 took 42.4 s, with 7 wall touches and no car contacts.` Under
-`runs/` (in the folder gt7mg runs from):
+`runs/` (in the folder gt7mg runs from; `runs\` on Windows):
 
 | File | Content |
 |---|---|
-| `race-<MMDD-HHMM>-<n>.log` | each race's full debug log |
+| `race-MMDD-HHMMSS-n.log` | each race's full debug log (`n` counts the races of one run) |
+| `race-MMDD-HHMMSS-n.csv` | each race's driving data; `race-MMDD-HHMMSS-n-r1.csv` and on after a resumed pause |
 | `chiaki.log` | chiaki-ng's log (new per start; on Windows chiaki-ng also keeps its own in `%APPDATA%\Chiaki\Chiaki\log`) |
 | `rtps.log` | Garage log, when gt7mg started it |
+| `xvfb.log` | Linux, `--background`: the hidden display's log |
+| `screen.png` | the last screen capture |
+| `gt7mg.pid`, `gt7mg.lock`, `chiaki.pid` | the running gt7mg and chiaki-ng (`gt7mg stop` uses them) |
+
+The folder is never rotated: every race adds a log and a CSV. Delete old ones yourself.
 
 ## Exit codes
 
 | Code | Meaning |
 |---|---|
-| 0 | stopped (Ctrl-C or `gt7mg stop`) |
-| 1 | a failed check, or the stream is gone |
-| 2 | gt7mg could not get past a game screen (race paused, settings screen, no focus) |
-| 3 | the car stayed off the track (game paused) |
-| 4 | the race loop kept ending within seconds |
+| 0 | stopped (Ctrl+C or `gt7mg stop`) |
+| 1 | a failed check, a start-up failure (another gt7mg running, stream, Garage, telemetry, window, pad), or the stream ended |
+| 2 | a usage error or unknown command; or gt7mg could not get past a game screen (not the [start position](../race-setup/#start-position), a pause it could not resume, no focus) |
+| 3 | wrong way: GT7 did not reset the car within 30 s, so gt7mg paused the game |
+| 4 | the race loop kept ending within seconds (the driver returned within 20 s three times) |
 | 5 | `--until` reached: the next race was not started |
+| 130 | forced: a second Ctrl+C or `gt7mg stop` |
