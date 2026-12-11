@@ -1,6 +1,6 @@
 ---
 title: Overview
-description: "What it is, and the chapters in order"
+description: "What GT7 Money Grinder does, what it needs, and the chapters of this guide in reading order."
 weight: 1
 ---
 

@@ -3,9 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} | {{ site.Title }}{{ end }}</title>
-<meta name="description" content="{{ .Description | default site.Params.description }}">
+{{- $title := cond .IsHome (printf "%s: Gran Turismo 7 credit grinder" site.Title) (printf "%s | %s" .Title site.Title) }}
+{{- $desc := .Description | default site.Params.description }}
+{{- $img := "images/logo.png" | absURL }}
+<title>{{ $title }}</title>
+<meta name="description" content="{{ $desc }}">
 <link rel="canonical" href="{{ .Permalink }}">
+<meta name="theme-color" content="#DCD8CE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141516" media="(prefers-color-scheme: dark)">
+<meta property="og:site_name" content="{{ site.Title }}">
+<meta property="og:title" content="{{ $title }}">
+<meta property="og:description" content="{{ $desc }}">
+<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:type" content="{{ if .IsHome }}website{{ else }}article{{ end }}">
+<meta property="og:image" content="{{ $img }}">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="{{ $title }}">
+<meta name="twitter:description" content="{{ $desc }}">
+<meta name="twitter:image" content="{{ $img }}">
+{{- if .IsHome }}
+<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@type" "SoftwareApplication" "name" site.Title "description" site.Params.description "url" .Permalink "image" $img "applicationCategory" "GameApplication" "operatingSystem" "Ubuntu (x86_64), Windows 11 (x64)" "softwareVersion" site.Params.gt7mgVersion "isAccessibleForFree" true "offers" (dict "@type" "Offer" "price" "0" "priceCurrency" "USD") | jsonify | safeJS }}</script>
+{{- end }}
 <script>
   (function () { /* before paint: stored choice, else the system */
     var t = null; try { t = localStorage.getItem('theme'); } catch (e) {}
