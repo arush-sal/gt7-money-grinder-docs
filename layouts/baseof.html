@@ -54,7 +54,7 @@
 {{- $video := resources.Get "video/monitor.mp4" | fingerprint }}
 {{- /* the clipboard's handwritten notes: [text, x, ink, mark] (desk.js drawNotes); facts from data/race.yaml and data/beat.yaml */}}
 {{- $b := partial "beat.html" . }}{{ $r := hugo.Data.race }}
-{{- $tires := index $b "Tyres" }}
+{{- $tires := index $b "Tires" }}
 {{- $notes := slice
   (slice (printf "%s, %v laps" $r.track $r.laps) 40 "pen" "u")
   (slice (printf "%s - %s swap" $r.car $r.engine) 52 "pen")

@@ -67,8 +67,8 @@ for v in $(grep -E 'setting: PP' data/beat.yaml | grep -oE '[0-9]+\.[0-9]+' | he
   (( $(grep -o "PP $v" "$out/docs/race-setup/index.html" | wc -l) >= 1 )) || bad "PP $v from data/beat.yaml not on the setup sheet"
 done
 
-# American spelling in theme copy (GT7 labels stay verbatim: data/beat.yaml's "Tyres" row)
-grep -rniE --exclude-dir=vendor '\b(tyres?|colour|centre|licence|grey)\b' layouts assets/js | grep -v '"Tyres"' && bad "British spelling in theme copy"
+# American spelling in theme copy (GT7 labels stay verbatim)
+grep -rniE --exclude-dir=vendor '\b(tyres?|colour|centre|licence|grey)\b' layouts assets/js && bad "British spelling in theme copy"
 
 [[ $fail == 0 ]] && echo ok
 exit "$fail"
