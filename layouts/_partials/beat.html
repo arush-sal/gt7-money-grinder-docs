@@ -1,0 +1,4 @@
+{{- /* data/beat.yaml's rows by setting name, e.g. (index $rows "PP").fast: one source for the sheet's values. */ -}}
+{{- $rows := dict -}}
+{{- range hugo.Data.beat.groups }}{{ range .rows }}{{ $rows = merge $rows (dict .setting .) }}{{ end }}{{ end -}}
+{{- return $rows -}}
