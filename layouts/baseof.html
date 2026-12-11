@@ -2,10 +2,53 @@
 <html lang="{{ site.Language.Locale | default "en" }}">
 <head>
 <meta charset="utf-8">
+{{- /* inline scripts: minified and hashed here, emitted byte for byte below; their sha256 goes into the CSP */}}
+{{- $inline := dict "theme" (resources.Get "js/inline/theme.js") "page" (resources.Get "js/inline/page.js") }}
+{{- $img := "images/logo.png" | absURL }}
+{{- $three := resources.Get "js/vendor/three.desk.min.js" | fingerprint }}
+{{- $opts := dict "targetPath" "js/desk.min.js" "minify" true "format" "esm" "target" "es2020" "externals" (slice "three")
+      "defines" (dict "LAYOUT_EDITOR" (cond hugo.IsProduction "false" "true")) }}
+{{- $desk := resources.Get "js/desk.js" | js.Build $opts | fingerprint }}
+{{- $video := resources.Get "video/monitor.mp4" | fingerprint }}
+{{- /* the clipboard's handwritten notes: [text, x, ink, mark] (desk.js drawNotes); facts from data/race.yaml and data/beat.yaml */}}
+{{- $b := partial "beat.html" . }}{{ $r := hugo.Data.race }}
+{{- $tires := index $b "Tires" }}
+{{- $notes := slice
+  (slice (printf "%s, %v laps" $r.track $r.laps) 40 "pen" "u")
+  (slice (printf "%s - %s swap" $r.car $r.engine) 52 "pen")
+  (slice "Slow sheet -> lobby" 44 "pen")
+  (slice "Fast sheet -> Start" 44 "pen")
+  (slice "never race on Slow!" 70 "pencil" "u")
+  (slice (printf "%s (Slow)" $tires.slow) 40 "pencil")
+  (slice (printf "%s (Fast)" $tires.fast) 40 "pencil")
+  (slice (printf "Restrictor %s" (replaceRE `[\s\x{00A0}]+` "" (index $b "Power restrictor").slow)) 56 "pen")
+  (slice (printf "Rivals: Beat %s" $r.rival) 36 "pen" "x")
+  (slice (printf "grid: start from %v" $r.grid) 48 "pencil" "o")
+  (slice (printf "%s = nitrous" $r.nitrous) 60 "pen") }}
+{{- if .IsHome }}
+{{- $ld := dict "@context" "https://schema.org" "@type" "SoftwareApplication" "name" site.Title "description" site.Params.description "url" .Permalink "image" $img "applicationCategory" "GameApplication" "operatingSystem" "Ubuntu (x86_64), Windows 11 (x64)" "softwareVersion" site.Params.gt7mgVersion "isAccessibleForFree" true "offers" (dict "@type" "Offer" "price" "0" "priceCurrency" "USD") | jsonify }}
+{{- $map := dict "imports" (dict "three" $three.RelPermalink) "integrity" (dict $three.RelPermalink $three.Data.Integrity $desk.RelPermalink $desk.Data.Integrity) | jsonify }}
+{{- $inline = merge $inline (dict
+  "ld" (resources.FromString (printf "inline/%s.json" (md5 $ld)) $ld)
+  "map" (resources.FromString (printf "inline/%s.json" (md5 $map)) $map)
+  "desk" (resources.Get "js/inline/desk-check.js")) }}
+{{- end }}
+{{- $src := "" }}
+{{- range $k, $res := $inline }}
+{{- $res = $res | minify | fingerprint "sha256" }}
+{{- $inline = merge $inline (dict $k $res) }}
+{{- $src = printf "%s '%s'" $src $res.Data.Integrity }}
+{{- end }}
+{{- /* styles: no inline style attributes in production (classes in site.css). The desk's layout editor (development
+       builds only: hugo server ?layout) builds its panel with inline styles, so development allows them.
+       frame-ancestors is ignored in a meta tag. */}}
+{{- $style := "'self' https://fonts.googleapis.com" }}
+{{- if not hugo.IsProduction }}{{ $style = printf "%s 'unsafe-inline'" $style }}{{ end }}
+{{- $csp := printf "default-src 'self'; script-src 'self'%s; style-src %s; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'" $src $style }}
+<meta http-equiv="Content-Security-Policy" {{ printf "content=%q" $csp | safeHTMLAttr }}>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {{- $title := cond .IsHome (printf "%s: Gran Turismo 7 credit grinder" site.Title) (printf "%s | %s" .Title site.Title) }}
 {{- $desc := .Description | default site.Params.description }}
-{{- $img := "images/logo.png" | absURL }}
 <title>{{ $title }}</title>
 <meta name="description" content="{{ $desc }}">
 <link rel="canonical" href="{{ .Permalink }}">
@@ -22,14 +65,9 @@
 <meta name="twitter:description" content="{{ $desc }}">
 <meta name="twitter:image" content="{{ $img }}">
 {{- if .IsHome }}
-<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@type" "SoftwareApplication" "name" site.Title "description" site.Params.description "url" .Permalink "image" $img "applicationCategory" "GameApplication" "operatingSystem" "Ubuntu (x86_64), Windows 11 (x64)" "softwareVersion" site.Params.gt7mgVersion "isAccessibleForFree" true "offers" (dict "@type" "Offer" "price" "0" "priceCurrency" "USD") | jsonify | safeJS }}</script>
+<script type="application/ld+json">{{ $inline.ld.Content | safeJS }}</script>
 {{- end }}
-<script>
-  (function () { /* before paint: stored choice, else the system */
-    var t = null; try { t = localStorage.getItem('theme'); } catch (e) {}
-    document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  })();
-</script>
+<script>{{ $inline.theme.Content | safeJS }}</script>
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="{{ "favicon.ico" | relURL }}" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="{{ "favicon-32x32.png" | relURL }}">
@@ -65,103 +103,10 @@
   <p id="desk-toast" role="status" aria-live="polite"></p>
   <p id="desk-note" aria-hidden="true"></p>
 </section>
-{{- $three := resources.Get "js/vendor/three.desk.min.js" | fingerprint }}
-{{- $opts := dict "targetPath" "js/desk.min.js" "minify" true "format" "esm" "target" "es2020" "externals" (slice "three")
-      "defines" (dict "LAYOUT_EDITOR" (cond hugo.IsProduction "false" "true")) }}
-{{- $desk := resources.Get "js/desk.js" | js.Build $opts | fingerprint }}
-{{- $video := resources.Get "video/monitor.mp4" | fingerprint }}
-{{- /* the clipboard's handwritten notes: [text, x, ink, mark] (desk.js drawNotes); facts from data/race.yaml and data/beat.yaml */}}
-{{- $b := partial "beat.html" . }}{{ $r := hugo.Data.race }}
-{{- $tires := index $b "Tires" }}
-{{- $notes := slice
-  (slice (printf "%s, %v laps" $r.track $r.laps) 40 "pen" "u")
-  (slice (printf "%s - %s swap" $r.car $r.engine) 52 "pen")
-  (slice "Slow sheet -> lobby" 44 "pen")
-  (slice "Fast sheet -> Start" 44 "pen")
-  (slice "never race on Slow!" 70 "pencil" "u")
-  (slice (printf "%s (Slow)" $tires.slow) 40 "pencil")
-  (slice (printf "%s (Fast)" $tires.fast) 40 "pencil")
-  (slice (printf "Restrictor %s" (replaceRE `[\s\x{00A0}]+` "" (index $b "Power restrictor").slow)) 56 "pen")
-  (slice (printf "Rivals: Beat %s" $r.rival) 36 "pen" "x")
-  (slice (printf "grid: start from %v" $r.grid) 48 "pencil" "o")
-  (slice (printf "%s = nitrous" $r.nitrous) 60 "pen") }}
-<div id="desk" aria-hidden="true" data-race-setup="{{ (site.GetPage "/docs/race-setup").RelPermalink }}" data-video="{{ $video.RelPermalink }}" data-notes="{{ $notes | jsonify }}"></div>
-<script type="importmap">{{ dict "imports" (dict "three" $three.RelPermalink) "integrity" (dict $three.RelPermalink $three.Data.Integrity $desk.RelPermalink $desk.Data.Integrity) | jsonify | safeHTML }}</script>
-<script>
-  (function () { /* the desk: a wide window (--desk-min) and WebGL, else the plain sheet; desk.js shows it once drawn */
-    var r = document.documentElement, late = false;
-    var wide = matchMedia('(min-width: ' + getComputedStyle(r).getPropertyValue('--desk-min').trim() + ')');
-    function go() {
-      if (!wide.matches) { late = true; return; } // narrow: maybe later, if the window grows
-      wide.removeEventListener('change', go);
-      try {
-        var g = document.createElement('canvas'), x = g.getContext('webgl2') || g.getContext('webgl');
-        if (!x) return;
-        var l = x.getExtension('WEBGL_lose_context'); if (l) l.loseContext();
-      } catch (e) { return; }
-      r.classList.add('desk-ok');
-      Promise.all([import('three'), import({{ $desk.RelPermalink }})])
-        .then(function (m) { m[1].default(late); }, function () { r.classList.remove('desk-ok'); });
-    }
-    wide.addEventListener('change', go);
-    go();
-  })();
-</script>
+<div id="desk" aria-hidden="true" data-race-setup="{{ (site.GetPage "/docs/race-setup").RelPermalink }}" data-module="{{ $desk.RelPermalink }}" data-video="{{ $video.RelPermalink }}" data-notes="{{ $notes | jsonify }}"></div>
+<script type="importmap">{{ $inline.map.Content | safeHTML }}</script>
+<script>{{ $inline.desk.Content | safeJS }}</script>
 {{- end }}
-<script>
-  (function () {
-    var r = document.documentElement, b = document.getElementById('theme');
-    function label() {
-      var d = r.dataset.theme === 'dark';
-      b.textContent = d ? 'Lights off' : 'Lights on'; // names the current state; also its accessible name
-    }
-    b.addEventListener('click', function () {
-      r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark';
-      try { localStorage.setItem('theme', r.dataset.theme); } catch (e) {}
-      label();
-    });
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
-      var t = null; try { t = localStorage.getItem('theme'); } catch (x) {}
-      if (!t) { r.dataset.theme = e.matches ? 'dark' : 'light'; label(); }
-    });
-    label();
-    b.hidden = false; // without JS it could do nothing
-
-    // a table or code slip too wide for the column scrolls: only then is it a region, focusable by keyboard and
-    // named after the heading above it ("Install table", "Install code 2")
-    function heading(el) {
-      for (var n = el; n && n !== document.body; n = n.parentElement)
-        for (var p = n.previousElementSibling; p; p = p.previousElementSibling) if (/^H[1-6]$/.test(p.tagName)) return p.textContent.trim();
-      return document.title;
-    }
-    function tables() {
-      var seen = {};
-      document.querySelectorAll('.table-wrap, .slip pre').forEach(function (w) {
-        var h = heading(w.closest('.slip') || w) + (w.tagName === 'PRE' ? ' code' : ' table'); seen[h] = (seen[h] || 0) + 1;
-        if (w.scrollWidth > w.clientWidth) {
-          w.setAttribute('role', 'region'); w.tabIndex = 0;
-          w.setAttribute('aria-label', h + (seen[h] > 1 ? ' ' + seen[h] : ''));
-        } else { w.removeAttribute('role'); w.removeAttribute('tabindex'); w.removeAttribute('aria-label'); }
-      });
-    }
-    tables();
-    addEventListener('resize', tables);
-    if (document.fonts) document.fonts.ready.then(tables);
-
-    document.querySelectorAll('[data-view]').forEach(function (sec) {
-      var seg = sec.querySelector('.seg'), note = sec.querySelector('.view-note');
-      var notes = { fast: 'Showing the Fast sheet. Race on this one.', slow: 'Showing the Slow sheet. Lobby only, never race on it.', compare: 'Showing both sheets side by side.' };
-      seg.hidden = false;
-      seg.querySelectorAll('button').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          sec.dataset.view = btn.dataset.v;
-          seg.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === btn)); });
-          note.textContent = notes[btn.dataset.v];
-          tables();
-        });
-      });
-    });
-  })();
-</script>
+<script>{{ $inline.page.Content | safeJS }}</script>
 </body>
 </html>

@@ -56,7 +56,7 @@ grep -Eq '<aside class="?side' "$out/docs/race-setup/index.html" && bad "setup s
 grep -Eq 'class="?table-wrap"?[^>]*tabindex="?0' "$out/docs/configuration/index.html" || bad "table wrappers not focusable without JS"
 grep -Eq '<pre[^>]*tabindex="?0' "$out/docs/getting-started/index.html" || bad "code slips not focusable without JS"
 
-# the clipboard's notes on the desk, from data/ (same lines as the owner's original scribbles)
+# the clipboard's notes on the desk, from data/ (same lines as the original scribbles)
 for n in 'Daytona Tri-Oval, 37 laps' 'K20C swap' 'Slow sheet -\u003e lobby' 'Fast sheet -\u003e Start' 'never race on Slow!' \
   'Comfort Hard (Slow)' 'Racing Soft (Fast)' 'Restrictor 70%' 'Rivals: Beat Tomahawk X VGT' 'grid: start from 20' 'R1 = nitrous'; do
   grep -qF "$n" "$home" || bad "clipboard note missing: $n"

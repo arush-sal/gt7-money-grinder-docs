@@ -56,6 +56,9 @@ img, svg { max-width: 100%; }
 .note.red, .red .note { color: var(--redpen); }
 .note svg { display: block; margin-top: 4px; }
 .ink { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.ink-go { stroke-width: 4; }
+.ink-stem { stroke-width: 12; stroke-linecap: butt; stroke-linejoin: miter; }
+.sprite { position: absolute; }
 .arrow-fill { fill: var(--hl); }
 .arrow-line { fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-linejoin: round; }
 
@@ -65,7 +68,7 @@ img, svg { max-width: 100%; }
   background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: 24px 24px;
   box-shadow: 0 1px 0 rgba(0,0,0,.08), 0 14px 30px -18px rgba(0,0,0,.45);
-  /* the paper fills the window; the content keeps its 1200 px column, centered (user, 2026-12-08) */
+  /* the paper fills the window; the content keeps its 1200 px column, centered */
   padding: 28px max(56px, calc((100% - 1200px) / 2)) 40px max(64px, calc((100% - 1200px) / 2));
 }
 .sheet::before { /* punch holes */
@@ -114,7 +117,7 @@ h3 { font: 800 30px/1 var(--cond); text-transform: uppercase; margin: 0; }
 [data-theme="dark"] .sign::before { inset: 0; }
 .sign .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .sign h2 { line-height: .9; }
-.sign .head svg { width: 84px; height: 76px; flex: none; transform: rotate(90deg); } /* points down the list (user, 2026-12-08) */
+.sign .head svg { width: 84px; height: 76px; flex: none; transform: rotate(90deg); } /* points down the list */
 .sign ol { list-style: none; margin: 18px 0 0; padding: 0; }
 .sign li { border-top: 2.5px solid var(--hl-ink); }
 .sign li a { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 16px; padding: 14px 4px; text-decoration: none; }
@@ -194,6 +197,10 @@ ol.index a::before { content: counter(list-item); display: inline-grid; place-it
 .prose li { margin-bottom: 8px; }
 .prose li::marker { color: var(--muted); }
 .prose strong { font-weight: 600; }
+/* measure: running text stops at about 80 characters; tables, code slips, the setup sheet and figures keep the column.
+   Headings keep their full-width rule and wrap their text at the measure. */
+.prose > :is(p, ul, ol, dl, blockquote), .margin-note .note > :is(p, ul, ol), .entrance p { max-width: 80ch; }
+.prose > :is(h2, h3, h4) { padding-right: max(0px, 100% - 80ch); }
 /* junction-numbered steps */
 .prose > ol { list-style: none; padding: 0; }
 .prose > ol > li { position: relative; padding-left: 44px; }
@@ -210,6 +217,7 @@ table { width: 100%; border-collapse: collapse; }
 caption { caption-side: bottom; text-align: left; padding-top: 10px; color: var(--muted); font-size: 16px; }
 thead th { font: 700 17px/1 var(--cond); letter-spacing: .08em; text-transform: uppercase; text-align: left; padding: 14px 12px 10px; border-bottom: 1.5px solid var(--ink); vertical-align: bottom; }
 tbody th[scope="row"] { text-align: left; font: 600 19px/1.3 var(--cond); letter-spacing: .02em; }
+.align-left { text-align: left; } .align-center { text-align: center; } .align-right { text-align: right; } /* markdown column alignment (render-table.html) */
 tbody th[scope="row"], td { padding: 9px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
 td { font: 400 18px/1.3 var(--type); }
 td + td, th + td { border-left: 1px solid var(--rule); }

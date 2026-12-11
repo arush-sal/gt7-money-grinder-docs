@@ -9,7 +9,7 @@ disableKinds: [taxonomy, term, rss]
 markup:
   goldmark:
     renderer:
-      unsafe: true
+      unsafe: false # markdown carries no raw HTML; shortcodes and render hooks write the markup
 
 params:
   description: Grinds Gran Turismo 7 credits unattended over PS5 Remote Play, race after race.

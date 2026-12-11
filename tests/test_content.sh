@@ -17,7 +17,7 @@ ts=docs/troubleshooting/index.html
 
 # payout tiers, the unlock, and the clean race bonus
 for s in "315,800" "505,300" "757,950" "Daytona Circuit Experience" "clean race bonus" "car contact"; do has $rs "$s"; done
-# car upkeep intervals (owner ruling), and the Known values labelled as fresh-oil power
+# car upkeep intervals, and the Known values labelled as fresh-oil power
 for s in "20 races" "740 laps" "100 races" "3,700 laps" "Body Rigidity" "556 BHP" "289 BHP"; do has $rs "$s"; done
 hasnt $rs "535 BHP"
 # requirements: English UI, same network, arm64 untested, winget, start screen
