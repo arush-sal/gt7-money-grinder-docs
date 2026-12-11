@@ -3,6 +3,8 @@ name: Pages
 on:
   push:
     branches: [master]
+  pull_request:
+    branches: [master]
   workflow_dispatch:
 
 permissions:
@@ -23,6 +25,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # hugo.yaml: enableGitInfo
+          persist-credentials: false
       - name: Install Hugo
         run: |
           base="https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}"
@@ -43,6 +46,7 @@ jobs:
           path: public
 
   deploy:
+    if: github.event_name != 'pull_request' # pull requests only build and test
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
