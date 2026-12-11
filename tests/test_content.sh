@@ -30,15 +30,15 @@ for s in "PS5 refused Remote Play" "chiaki-ng window is not in front" "chiaki-ng
   "tesseract-ocr-eng" "another gt7mg is running" "rtps not healthy" "warn"; do has $ts "$s"; done
 hasnt $ts ".env.local</code> not found"
 # homepage: the Remote Play stop goes to the pairing step; the card counts the flags right
-grep -qE 'href=[^ >]*getting-started/#ps5-setup>Remote Play' "$out/index.html" || { echo "index.html: Remote Play link" >&2; fail=1; }
+grep -qE 'href="?[^ >"]*getting-started/#ps5-setup"?>Remote Play' "$out/index.html" || { echo "index.html: Remote Play link" >&2; fail=1; }
 hasnt index.html "two flags"
 
-# every page: en-US, American spelling (GT7 labels such as "Fully Customisable" are quoted verbatim), one terminology
+# every page (minified or not: attributes may be unquoted): en-US, American spelling (GT7 labels such as "Fully Customisable" are quoted verbatim), one terminology
 for f in $(find "$out" -name '*.html'); do
   p=${f#"$out"/}
-  grep -q '<html lang=en-US' "$f" || { echo "$p: lang is not en-US" >&2; fail=1; }
+  grep -qE '<html lang="?en-US"?[ >]' "$f" || { echo "$p: lang is not en-US" >&2; fail=1; }
   # ponytail: the Slow-tires foot-note in layouts/_shortcodes/setup.html is skipped until that layout's copy is fixed
-  if sed 's/<p class=foot-note>[^<]*<\/p>//g' "$f" | grep -qiE 'maximis|minimis|licence|colour|behaviour|\btyres?\b'; then
+  if sed -E 's/<p class="?foot-note"?>[^<]*<\/p>//g' "$f" | grep -qiE 'maximis|minimis|licence|colour|behaviour|\btyres?\b'; then
     echo "$p: British spelling" >&2; fail=1
   fi
   for s in "Ctrl-C" "streetpea/chiaki-ng"; do hasnt "$p" "$s"; done
