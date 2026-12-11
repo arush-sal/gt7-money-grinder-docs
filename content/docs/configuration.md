@@ -8,8 +8,8 @@ weight: 6
 
 `.env.local` (the installer writes it): `KEY=VALUE` lines, quotes
 optional, `#` comments. Its values override the environment. gt7mg reads it from the current folder: run it from
-`~/.gt7mg` on Linux, from `%USERPROFILE%\gt7mg` after the Windows install. A missing file is not an error: `verify`
-then reports `PS5_HOST not set`.
+`~/.gt7mg` on Linux, from `%USERPROFILE%\gt7mg` after the Windows install. A missing file is not an error: unless
+`PS5_HOST` is set in the environment, `verify` then reports `PS5_HOST not set`.
 
 The two required lines, if you write it yourself (the nickname is the console's name in chiaki-ng):
 
