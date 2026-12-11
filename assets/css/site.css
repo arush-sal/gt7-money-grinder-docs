@@ -197,6 +197,10 @@ ol.index a::before { content: counter(list-item); display: inline-grid; place-it
 .prose li { margin-bottom: 8px; }
 .prose li::marker { color: var(--muted); }
 .prose strong { font-weight: 600; }
+/* measure: running text stops at about 80 characters; tables, code slips, the setup sheet and figures keep the column.
+   Headings keep their full-width rule and wrap their text at the measure. */
+.prose > :is(p, ul, ol, dl, blockquote), .margin-note .note > :is(p, ul, ol), .entrance p { max-width: 80ch; }
+.prose > :is(h2, h3, h4) { padding-right: max(0px, 100% - 80ch); }
 /* junction-numbered steps */
 .prose > ol { list-style: none; padding: 0; }
 .prose > ol > li { position: relative; padding-left: 44px; }
