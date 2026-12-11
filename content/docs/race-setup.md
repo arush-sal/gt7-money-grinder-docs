@@ -28,7 +28,7 @@ see [Payout](#payout).
    | Height-Adjustable Sports Suspension | Fast |
    | Fully Customisable Differential | both |
    | Fully Customisable ECU | Fast |
-   | Power Restrictor | both (70 % on Slow) |
+   | Power Restrictor | both (70% on Slow) |
    | Ballast | Slow |
    | Fully Customisable Transmission: Racing | Fast |
    | Close-Ratio Transmission: Low | Slow |
@@ -92,9 +92,9 @@ Every rival in the race is the same tuned car.
    | Braking sensitivity | 10 | 80 |
    | Torque-Vectoring Centre Differential | Normal | |
    | Downforce | 493 | 657 |
-   | ECU | Fully Customisable, output 100 % | |
+   | ECU | Fully Customisable, output 100% | |
    | Ballast | 0 kg | |
-   | Power restrictor | 100 % | |
+   | Power restrictor | 100% | |
    | Nitrous | None | |
 
    Result: PP 1397.70, 2,586 BHP, 749 kg.
@@ -143,7 +143,7 @@ Save it as a race setting so you can load it every time (the author's is called 
 |---|---|
 | Cr. 315,800 | by default |
 | Cr. 505,300 | once the Daytona Circuit Experience is done in all gold |
-| Cr. 757,950 | 505,300 plus the clean race bonus (+50 %), which any car contact loses |
+| Cr. 757,950 | 505,300 plus the clean race bonus (+50%), which any car contact loses |
 
 ## Start position
 
