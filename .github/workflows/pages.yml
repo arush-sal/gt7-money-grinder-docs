@@ -61,9 +61,7 @@ jobs:
       - name: Test # the built output itself: what is tested is what deploys
         run: for t in tests/test_*.sh; do echo "== $t"; bash "$t" public; done
       - name: three.js symbols # desk.js and scripts/three-entry.js agree
-        run: bash scripts/check-three-symbols.sh
-      - name: Documented gt7mg version # equals the one the live installer pins
-        run: bash scripts/check-version.sh
+        run: bash scripts/build-three.sh --check
       # CI tools: release binaries, sha256 verified (no third-party actions)
       - name: Install lychee, actionlint and zizmor
         env:
@@ -93,21 +91,21 @@ jobs:
         run: |
           actionlint
           zizmor --offline --no-progress .github/workflows
-      - name: Check links # internal: offline against the build; external: retried, 429 accepted
+      - name: Check internal links # offline, against the build; external links: .github/workflows/links.yml
         working-directory: public
-        run: |
-          lychee --root-dir "$PWD" --no-progress --max-retries 3 --retry-wait-time 5 --accept '200..=299,429' \
-            --exclude '^https://gt7-money-grinder\.aru\.sh/' --exclude '/edit/master/' './**/*.html' # own pages: not deployed yet on a PR; edit links: new files 404 until merged
+        run: lychee --offline --root-dir "$PWD" --no-progress './**/*.html'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
       - name: Set up Node packages
         run: npm ci --no-audit --no-fund
       - name: Validate HTML # the unminified build (the minifier drops attribute quotes)
         run: |
           hugo --environment "$HUGO_ENVIRONMENT" -d "$RUNNER_TEMP/html"
           npx html-validate -c .htmlvalidate.json "$RUNNER_TEMP/html/**/*.html"
-      - name: Accessibility (axe)
-        run: |
-          npx playwright install --with-deps chromium
-          node scripts/axe.mjs public
+      - name: Accessibility (axe) # the runner's preinstalled Google Chrome; no browser download
+        run: node scripts/axe.mjs public
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: public

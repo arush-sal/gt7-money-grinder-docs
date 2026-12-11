@@ -17,7 +17,7 @@ features:
     text: The car, the tuned opponents and the race, based on [Rory Alexander's credit-grind video](https://www.youtube.com/watch?v=m5QkfvMv3f8&t=1167).
     link: docs/race-setup/
   - title: Easy settings
-    text: A few environment variables and two flags.
+    text: A few environment variables and four flags.
     link: docs/configuration/
 ---
 

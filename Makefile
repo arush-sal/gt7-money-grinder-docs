@@ -11,8 +11,8 @@ build:
 # build once into a temporary directory and run every tests/test_*.sh against it
 test:
 	d=$$(mktemp -d) && trap 'rm -rf "$$d"' EXIT && hugo --minify --environment production -d "$$d" >/dev/null && \
-	for t in tests/test_*.sh; do echo "== $$t"; bash "$$t" "$$d" || exit 1; done && bash scripts/check-three-symbols.sh
+	for t in tests/test_*.sh; do echo "== $$t"; bash "$$t" "$$d" || exit 1; done && bash scripts/build-three.sh --check
 
-# rebuild static/js/vendor/three.desk.min.js (needs node/npm)
+# rebuild assets/js/vendor/three.desk.min.js (needs node/npm)
 three:
 	scripts/build-three.sh

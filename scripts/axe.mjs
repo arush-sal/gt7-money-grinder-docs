@@ -1,9 +1,9 @@
 // Accessibility scan: node scripts/axe.mjs DIR. Serves the built DIR, runs axe-core (WCAG 2.x A/AA) on every page in
-// the light and dark theme with playwright's own chromium; exits 1 on any violation.
+// the light and dark theme with the installed Google Chrome (playwright-core); exits 1 on any violation.
 import { createServer } from 'node:http';
 import { readFile, readdir } from 'node:fs/promises';
 import { join, extname } from 'node:path';
-import { chromium } from 'playwright';
+import { chromium } from 'playwright-core';
 import { AxeBuilder } from '@axe-core/playwright';
 
 const root = process.argv[2] || 'public';
@@ -20,7 +20,7 @@ const base = `http://127.0.0.1:${server.address().port}`;
 const pages = [];
 for (const e of await readdir(root, { recursive: true })) if (e.endsWith('index.html')) pages.push('/' + e.slice(0, -'index.html'.length));
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: 'chrome' });
 let bad = 0;
 for (const theme of ['light', 'dark']) {
   const ctx = await browser.newContext({ colorScheme: theme, viewport: { width: 1280, height: 900 } });

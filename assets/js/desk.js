@@ -1,29 +1,33 @@
 // Home page desk: the setup sheet on a workbench, three.js r187 (MIT, ./vendor, scripts/build-three.sh).
-// Procedural only: no textures or models are downloaded. The head script in baseof.html decides whether
-// the desk is used at all (html.desk-ok). The plain sheet shows until the desk's first frame with the sheet
+// Procedural only: no textures or models are downloaded. Built by Hugo (js.Build, minified; 'three' comes from
+// the import map) and loaded by the script in baseof.html only once the window is wide enough and WebGL works
+// (html.desk-ok); it calls the default export. The plain sheet shows until the desk's first frame with the sheet
 // painted; then html.desk-ready (desk controls) and, unless the URL has a #fragment, the desk fades in (html.desk).
 // The sheet on the bench is an unlit paper plane whose texture is painted from the live page layout.
-// The monitor shows a canvas-drawn road, or plays MONITOR_VIDEO when that is set.
-import * as THREE from './vendor/three.desk.min.js';
-
-// a clip for the monitor, relative to this file (e.g. '../video/clip.webm'); null = the canvas road
-const MONITOR_VIDEO = '../video/monitor-d77b98ac.mp4'; // the author's Daytona replay, cropped (no names, no logo), blurred; the content-hashed name keeps browsers from showing a cached old clip
+// The monitor shows a canvas-drawn road, or plays the clip in #desk[data-video] (the author's Daytona replay,
+// cropped, blurred; fingerprinted by Hugo) when that is set.
+// LAYOUT_EDITOR is set by the build: false in production, so the layout editor is not shipped there.
+import * as THREE from 'three';
 
 const root = document.documentElement;
-if (root.classList.contains('desk-ok')) init();
 
-function init() {
+// late: the window grew wide after the page loaded; the desk then starts with the sheet up (Put down)
+export default function init(late) {
   const host = document.getElementById('desk');
+  const MONITOR_VIDEO = host.dataset.video || null; // null = the canvas road
   const openBtn = document.getElementById('desk-open');
   const downBtn = document.getElementById('desk-down');
   const toastEl = document.getElementById('desk-toast');
   const sheetEl = document.querySelector('.sheet');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const dark = () => root.dataset.theme === 'dark';
-  const CROP = 960 / 1320; // the first screen of the sheet: 1320 x 960 css px at full width
-  // layout edit mode (?layout) and saved layouts: a maintainer tool, on a local server only; the public site
-  // always shows DEFAULT_LAYOUT
-  const LOCAL = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(location.hostname);
+  const css = (v) => getComputedStyle(root).getPropertyValue(v).trim(); // breakpoint and sheet width live in site.css
+  const wide = matchMedia(`(min-width: ${css('--desk-min')})`);
+  const SHEET_MAX = parseFloat(css('--sheet-max')); // the lifted sheet's width, css px
+  const CROP = 960 / SHEET_MAX; // the first screen of the sheet: 1320 x 960 css px at full width
+  // layout edit mode (?layout) and saved layouts: a maintainer tool, in development builds (hugo server) on a
+  // local server only; production builds leave it out and always show DEFAULT_LAYOUT
+  const LOCAL = LAYOUT_EDITOR && ['localhost', '127.0.0.1', '::1', '[::1]'].includes(location.hostname);
   const EDIT = LOCAL && new URLSearchParams(location.search).has('layout');
 
   const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -36,7 +40,7 @@ function init() {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 50);
   const camBase = new THREE.Vector3(0, 1.9, 2.4);
-  const look = new THREE.Vector3(0, 0.17, -0.3);
+  const look0 = new THREE.Vector3(0, 0.17, -0.3), look = look0.clone(); // look: re-aimed by size() to frame the props
   camera.position.copy(camBase);
   camera.lookAt(look);
 
@@ -103,7 +107,7 @@ function init() {
     return m;
   };
 
-  // the setup sheet: unlit, so the paper is the page's own --paper colour; on the bench it is only
+  // the setup sheet: unlit, so the paper is the page's own --paper color; on the bench it is only
   // dimmed a touch (pose) and takes prop shadows from a ShadowMaterial layer just above it
   const SW = 1.7, SH = SW * CROP;
   const texW = Math.min(renderer.capabilities.maxTextureSize, 2048 * Math.ceil(Math.min(devicePixelRatio, 2)));
@@ -135,7 +139,7 @@ function init() {
   sheetShade.userData.prop = sheet; // the shadow layer sits on top of the sheet: a hit on it is a hit on the sheet
   sheet.userData.name = 'Setup sheet';
   let SROT = 0.03, sScale = 1; // the sheet's slight turn on the bench; its size there (layout edit)
-  const flatPos = new THREE.Vector3(0.12, 0.003, -0.42); // centre of the bench, the focal point
+  const flatPos = new THREE.Vector3(0.12, 0.003, -0.42); // center of the bench, the focal point
   const flatQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, SROT));
   sheet.position.copy(flatPos);
   sheet.quaternion.copy(flatQuat);
@@ -327,7 +331,7 @@ function init() {
   contact.renderOrder = 1;
   scene.add(contact);
 
-  // --- props: placeholders, primitives only; each prop gets its own materials so hover can tint it
+  // --- props: primitives only; each prop gets its own materials so hover can tint it
   const props = [];
   const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.5, ...o });
   function prop(name, x, z, ry, ...meshes) {
@@ -343,7 +347,7 @@ function init() {
   }
   const at3 = (mesh, x, y, z, rx = 0, ry = 0, rz = 0) => { mesh.position.set(x, y, z); mesh.rotation.set(rx, ry, rz); return mesh; };
 
-  // stopwatch: case, face (canvas: ticks and a digital readout), crown, two hands pivoted at the centre.
+  // stopwatch: case, face (canvas: ticks and a digital readout), crown, two hands pivoted at the center.
   // Clicked, it times a Daytona lap: counts up at real speed to a random 45.000-46.999 s and holds it (watch()).
   const steel = mat(0xb9bec4, { metalness: 0.9, roughness: 0.28 });
   const swC = canvas(256, 256), swG = swC.getContext('2d'), swTex = canvasTex(swC);
@@ -364,13 +368,14 @@ function init() {
     lapMs = 45000 + Math.floor(Math.random() * 2000);
     lapT0 = performance.now() - (reduce.matches ? lapMs : 0); // reduced motion: the final time at once
     announced = false;
+    wake();
   }
   function watch(now) {
-    const ms = lapT0 === null ? 0 : Math.min(now - lapT0, lapMs), txt = (ms / 1000).toFixed(3);
+    const ms = lapT0 === null ? 0 : Math.min(now - lapT0, lapMs), txt = (ms / 1000).toFixed(3), running = lapT0 !== null && ms < lapMs;
     secHand.rotation.y = -(ms / 60000) * 2 * Math.PI; // one turn a minute, clockwise from 12 (the crown, -z)
     minHand.rotation.y = -(ms / 1800000) * 2 * Math.PI; // 30-minute register
     if (lapT0 !== null && ms === lapMs && !announced) { announced = true; toast(`Lap: ${txt}`); } // for screen readers too
-    if (txt === swShown || (now - swDrawn < 50 && ms < lapMs)) return; // the readout redraws at about 20 Hz
+    if (txt === swShown || (now - swDrawn < 50 && ms < lapMs)) return running; // the readout redraws at about 20 Hz
     swShown = txt; swDrawn = now;
     const g = swG;
     g.clearRect(0, 0, 256, 256); g.fillStyle = '#f4f1e8'; g.beginPath(); g.arc(128, 128, 127, 0, 2 * Math.PI); g.fill();
@@ -385,19 +390,17 @@ function init() {
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(txt, 128, 177);
     swTex.needsUpdate = true;
+    return running;
   }
   watch(performance.now());
 
-  // clipboard with a steel clip and a page of handwritten race notes (public race-setup facts only).
+  // clipboard with a steel clip and a page of handwritten race notes: the lines come from the page
+  // (#desk[data-notes], built from data/beat.yaml by baseof.html), so the facts have one source.
   // Fixed ink on fixed paper, so no redraw on theme change; redrawn once Caveat has loaded.
   const noteC = canvas(560, 740), noteTex = canvasTex(noteC);
   noteTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  const NOTES = [ // [text, x, ink, mark]; mark: u = underline, x = 'Beat' crossed out, o = circle the last word
-    ['Daytona Tri-Oval, 37 laps', 40, 'pen', 'u'], ["Beat '91 - K20C swap", 52, 'pen'],
-    ['Slow sheet -> lobby', 44, 'pen'], ['Fast sheet -> Start', 44, 'pen'], ['never race on Slow!', 70, 'pencil', 'u'],
-    ['Comfort Hard (Slow)', 40, 'pencil'], ['Racing Soft (Fast)', 40, 'pencil'], ['Restrictor 70%', 56, 'pen'],
-    ['Rivals: Beat Tomahawk X VGT', 36, 'pen', 'x'], ['grid: start from 20', 48, 'pencil', 'o'], ['R1 = nitrous', 60, 'pen'],
-  ];
+  // [text, x, ink, mark]; mark: u = underline, x = cross out the second word, o = circle the last word
+  const NOTES = JSON.parse(host.dataset.notes || '[]');
   function drawNotes() {
     let s = 11;
     const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }, j = (a) => (r() - 0.5) * a; // seeded: same scribble every redraw
@@ -412,10 +415,10 @@ function init() {
       g.save(); g.translate(x + j(14), y); g.rotate(j(0.06));
       g.font = `700 ${size}px Caveat, cursive`; g.fillStyle = g.strokeStyle = ink[k]; g.globalAlpha = k === 'pencil' ? 0.85 : 1;
       let cx = 0; // word by word with a wobbly baseline
-      for (const w of txt.split(' ')) {
+      for (const [wi, w] of txt.split(' ').entries()) {
         const dy = j(5), ww = g.measureText(w).width;
         g.fillText(w, cx, dy);
-        if (mark === 'x' && w === 'Beat') { g.lineWidth = 3; g.beginPath(); g.moveTo(cx - 4, dy - size * 0.28); g.lineTo(cx + ww + 4, dy - size * 0.36 + j(6)); g.stroke(); }
+        if (mark === 'x' && wi === 1) { g.lineWidth = 3; g.beginPath(); g.moveTo(cx - 4, dy - size * 0.28); g.lineTo(cx + ww + 4, dy - size * 0.36 + j(6)); g.stroke(); }
         if (mark === 'o' && w === txt.split(' ').at(-1)) { g.lineWidth = 2.5; g.beginPath(); g.ellipse(cx + ww / 2, dy - size * 0.3, ww / 2 + 12, size * 0.45, j(0.3), 0.2, 2 * Math.PI + 0.5); g.stroke(); }
         cx += ww + g.measureText(' ').width;
       }
@@ -441,11 +444,11 @@ function init() {
     at3(new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.016, 12, 32, Math.PI), mugMat), 0.12, 0.1, 0, 0, 0, -Math.PI / 2),
     at3(new THREE.Mesh(new THREE.CylinderGeometry(0.108, 0.108, 0.005, 32), mat(0x2a170c, { roughness: 0.2 })), 0, 0.16, 0));
 
-  // controller, a generic gamepad: an extruded body with grips, raised touchpad, light bars, a black centre
+  // controller, a generic gamepad: an extruded body with grips, raised touchpad, light bars, a black center
   // with two sticks, four separate d-pad keys, four plain round face buttons, create/options, L1/R1.
-  // Two-tone by theme (materials tagged with userData.tone, recoloured in theme()). No logo, no symbols.
+  // Two-tone by theme (materials tagged with userData.tone, recolored in theme()). No logo, no symbols.
   const tone = (t, o) => { const m = mat(0, o); m.userData.tone = t; return m; };
-  const shellM = tone('shell', { roughness: 0.45 }), centreM = tone('centre', { roughness: 0.5 });
+  const shellM = tone('shell', { roughness: 0.45 }), centerM = tone('center', { roughness: 0.5 });
   const keyM = tone('key', { roughness: 0.4 }), faceM = tone('face', { roughness: 0.3 }), stickM = tone('stick', { roughness: 0.7 });
   const barM = new THREE.MeshBasicMaterial({ color: 0x3d8bff, toneMapped: false }); // no emissive: hover leaves it lit
   const V2 = (pts) => pts.map(([x, y]) => new THREE.Vector2(x, y));
@@ -460,13 +463,13 @@ function init() {
   // top view (shape y = away from the player): wide upper body, long grips swept down and out, deep cut-out
   const body = slab(smooth([[0, 0.14], [0.13, 0.142], [0.195, 0.132], [0.218, 0.1], [0.226, 0.03], [0.232, -0.06], [0.23, -0.14],
     [0.214, -0.196], [0.182, -0.218], [0.152, -0.204], [0.13, -0.145], [0.104, -0.088], [0.06, -0.058], [0, -0.05]]), 0.03, 0.012);
-  const centre = slab(smooth([[0, 0.032], [0.112, 0.032], [0.124, 0], [0.112, -0.04], [0.085, -0.06], [0.04, -0.046], [0, -0.035]]), 0.002, 0.002, TOP - 0.003);
+  const center = slab(smooth([[0, 0.032], [0.112, 0.032], [0.124, 0], [0.112, -0.04], [0.085, -0.06], [0.04, -0.046], [0, -0.035]]), 0.002, 0.002, TOP - 0.003);
   const pad = slab(smooth([[0, 0.128], [0.082, 0.128], [0.09, 0.12], [0.074, 0.036], [0.066, 0.03], [0, 0.03]]), 0.005, 0.003, TOP - 0.002);
   const cyl = (r, h, m, x, y, z) => at3(new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 28), m), x, y, z);
-  const stick = (x) => [cyl(0.03, 0.006, centreM, x, TOP + 0.003, 0.016), cyl(0.011, 0.02, stickM, x, TOP + 0.012, 0.016),
+  const stick = (x) => [cyl(0.03, 0.006, centerM, x, TOP + 0.003, 0.016), cyl(0.011, 0.02, stickM, x, TOP + 0.012, 0.016),
     at3(new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.023, 0.012, 32), stickM), x, TOP + 0.026, 0.016)];
   const arrow = new THREE.ExtrudeGeometry(new THREE.Shape(V2([[-0.01, 0.012], [0.01, 0.012], [0.01, -0.004], [0, -0.013], [-0.01, -0.004]])),
-    { depth: 0.006, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 2 }).rotateX(-Math.PI / 2); // tip toward the pad's centre
+    { depth: 0.006, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 2 }).rotateX(-Math.PI / 2); // tip toward the pad's center
   const dpad = new THREE.Group();
   for (let k = 0; k < 4; k++) dpad.add(at3(new THREE.Group(), 0, 0, 0, 0, (k * Math.PI) / 2).add(at3(new THREE.Mesh(arrow, keyM), 0, 0, -0.025)));
   at3(dpad, -0.155, TOP + 0.002, -0.04);
@@ -475,21 +478,21 @@ function init() {
     .map(([x, z]) => new THREE.Vector3(sx * x, TOP + 0.005, z))), 16, 0.0035, 6), barM);
   const round = (w, l, m, x, z, ry = 0) => at3(new THREE.Mesh(new THREE.CapsuleGeometry(w, l, 4, 10), m), x, TOP + 0.003, z, Math.PI / 2, 0, ry);
   const bumper = (sx) => [ // L1/R1 on the top edge, L2/R2 triggers behind and below them
-    at3(new THREE.Mesh(new THREE.CapsuleGeometry(0.009, 0.06, 4, 10), centreM), sx * 0.155, 0.05, -0.15, 0, sx * 0.12, Math.PI / 2),
-    at3(new THREE.Mesh(new THREE.BoxGeometry(0.066, 0.03, 0.04), centreM), sx * 0.158, 0.03, -0.168, 0.5, sx * 0.12)];
+    at3(new THREE.Mesh(new THREE.CapsuleGeometry(0.009, 0.06, 4, 10), centerM), sx * 0.155, 0.05, -0.15, 0, sx * 0.12, Math.PI / 2),
+    at3(new THREE.Mesh(new THREE.BoxGeometry(0.066, 0.03, 0.04), centerM), sx * 0.158, 0.03, -0.168, 0.5, sx * 0.12)];
   const dots = []; // speaker grille below the touchpad
   for (let i = -3; i <= 3; i++) for (let j = 0; j < 2; j++) if (j === 0 || Math.abs(i) < 3) dots.push(cyl(0.0016, 0.002, stickM, i * 0.0055, TOP + 0.0012, -0.02 + j * 0.006));
   const ctl = prop('Controller', -0.98, 0.6, 0.35,
-    new THREE.Mesh(body, shellM), new THREE.Mesh(centre, centreM), new THREE.Mesh(pad, shellM), bar(-1), bar(1),
+    new THREE.Mesh(body, shellM), new THREE.Mesh(center, centerM), new THREE.Mesh(pad, shellM), bar(-1), bar(1),
     ...stick(-0.075), ...stick(0.075), dpad, ...dots,
     ...[[0, -0.027], [0, 0.027], [-0.027, 0], [0.027, 0]].map(([dx, dz]) => cyl(0.0115, 0.012, faceM, 0.155 + dx, TOP + 0.004, -0.04 + dz)),
     cyl(0.009, 0.006, faceM, 0, TOP + 0.002, 0.004), // plain round home button
     round(0.0035, 0.012, keyM, 0, 0.022, Math.PI / 2), // mute
-    round(0.004, 0.012, centreM, -0.104, -0.112, 0.5), round(0.004, 0.012, centreM, 0.104, -0.112, -0.5), // create, options
+    round(0.004, 0.012, centerM, -0.104, -0.112, 0.5), round(0.004, 0.012, centerM, 0.104, -0.112, -0.5), // create, options
     ...bumper(-1), ...bumper(1));
   ctl.scale.setScalar(0.85); // about the real size next to the mug and the keyboard
   const ctlTones = { // [dark theme: classic white, light theme: all-black midnight]
-    shell: [0xeeeff1, 0x1e2024], centre: [0x16171a, 0x3a3c41], key: [0xc4c8ce, 0x2b2d31], face: [0x44474d, 0x2b2d31], stick: [0x1b1c1f, 0x151618],
+    shell: [0xeeeff1, 0x1e2024], center: [0x16171a, 0x3a3c41], key: [0xc4c8ce, 0x2b2d31], face: [0x44474d, 0x2b2d31], stick: [0x1b1c1f, 0x151618],
   };
 
   // --- background, out of focus: monitor, console, keyboard, mouse. Not pickable, not in any list.
@@ -526,7 +529,7 @@ function init() {
     quad(1, 60, -150, -142, '#d9d6cc'); quad(1, 60, 142, 150, '#d9d6cc'); // edge lines
     const run = (t * 9) % 4;
     for (let z = 1 + 4 - run; z < 60; z += 4) {
-      quad(z, z + 1.6, -4, 4, '#f2efe4'); // centre dashes
+      quad(z, z + 1.6, -4, 4, '#f2efe4'); // center dashes
       quad(z, z + 0.4, -215, -205, '#c8423a'); quad(z, z + 0.4, 205, 215, '#c8423a'); // roadside posts
     }
     const v = 0.62 + 0.22 * Math.sin(t * 0.6) + 0.06 * Math.sin(t * 2.3);
@@ -545,8 +548,10 @@ function init() {
     videoTex.colorSpace = THREE.SRGBColorSpace;
     video.addEventListener('loadeddata', () => { useVideo = true; screenMat.map = videoTex; syncVideo(); });
     video.addEventListener('error', () => { useVideo = false; screenMat.map = vidTex; });
-    video.src = new URL(MONITOR_VIDEO, import.meta.url).href;
   }
+  // reduced motion: the clip never plays, so it is not downloaded (the canvas road stands still instead)
+  const loadVideo = () => { if (video && !video.getAttribute('src') && !reduce.matches) video.src = MONITOR_VIDEO; };
+  loadVideo();
   // plays only while the desk is shown, the tab is visible and motion is welcome; else a still frame
   function syncVideo() {
     if (!video) return;
@@ -555,7 +560,7 @@ function init() {
     else if (!want && !video.paused) video.pause();
   }
   document.addEventListener('visibilitychange', syncVideo);
-  reduce.addEventListener?.('change', syncVideo);
+  reduce.addEventListener?.('change', () => { loadVideo(); syncVideo(); wake(); });
 
   const glowTex = (() => {
     const c = canvas(128, 128), g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -703,7 +708,7 @@ function init() {
     bgMat.uniforms.fall.value = d ? 0.3 : 0.15;
     contact.userData.base = d ? 0.75 : 0.5;
     sheetGlow.userData.base = d ? 1.0 : 0.75; // a warmer pool of lamp light at night
-    sheet.userData.shade = d ? 0.88 : 0.95; // paper colour on the bench, as a fraction of the page's
+    sheet.userData.shade = d ? 0.88 : 0.95; // paper color on the bench, as a fraction of the page's
     ctl.traverse((m) => { const k = m.material?.userData.tone; if (k) m.material.color.setHex(ctlTones[k][d ? 0 : 1]); });
     paint();
     pose();
@@ -716,7 +721,31 @@ function init() {
 
   // sizing and the lifted pose: square to the camera, where the HTML sheet will sit
   // (1320 px wide, or the window width, 40 px from the top) so the hand-off lines up
-  const liftPos = new THREE.Vector3(), liftQuat = new THREE.Quaternion(), buf = new THREE.Vector2();
+  const liftPos = new THREE.Vector3(), liftQuat = new THREE.Quaternion(), buf = new THREE.Vector2(), corner = new THREE.Vector3(), restM = new THREE.Matrix4();
+  // the props' and background objects' extent in the view, as tangents [left, right, bottom, top] (rest camera)
+  function extent() {
+    const e = [Infinity, -Infinity, Infinity, -Infinity];
+    const add = () => {
+      corner.applyMatrix4(camera.matrixWorldInverse);
+      const x = corner.x / -corner.z, y = corner.y / -corner.z;
+      e[0] = Math.min(e[0], x); e[1] = Math.max(e[1], x); e[2] = Math.min(e[2], y); e[3] = Math.max(e[3], y);
+    };
+    scene.updateMatrixWorld();
+    restM.compose(flatPos, flatQuat, corner.setScalar(sScale)); // the sheet where it rests (it may be lifted now)
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { corner.set(sx * SW / 2, sy * SH / 2, 0).applyMatrix4(restM); add(); }
+    for (const g of [...props, clipboard, monitor, consoleGrp, keyboard, mouseGrp]) {
+      g.traverse((m) => {
+        if (!m.isMesh || m.material.transparent) return; // glows and contact shadows may run off screen
+        if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+        const { min, max } = m.geometry.boundingBox;
+        for (let i = 0; i < 8; i++) {
+          corner.set(i & 1 ? max.x : min.x, i & 2 ? max.y : min.y, i & 4 ? max.z : min.z).applyMatrix4(m.matrixWorld);
+          add();
+        }
+      });
+    }
+    return e;
+  }
   function size() {
     const w = innerWidth, h = innerHeight;
     renderer.setSize(w, h, false);
@@ -724,12 +753,23 @@ function init() {
     rtA.setSize(Math.max(1, buf.x >> 1), Math.max(1, buf.y >> 1));
     rtB.setSize(Math.max(1, buf.x >> 1), Math.max(1, buf.y >> 1));
     camera.aspect = w / h;
-    // narrower than about 1.95:1: widen the fov so the bench keeps its width (props stay in frame)
-    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(19)) * Math.max(1, 1.95 / camera.aspect)));
-    camera.updateProjectionMatrix();
     const restCam = camera.position.clone();
-    camera.position.copy(camBase); camera.lookAt(look); camera.updateMatrixWorld();
-    const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2), sw = Math.min(1320, w);
+    // aim at the middle of the props and background objects, then a fov (38 deg or wider) that keeps them all in
+    // frame at this aspect, with room for the idle drift (DESIGN.md, Desk: every prop on screen at any desk width)
+    camera.position.copy(camBase); camera.lookAt(look0); camera.updateMatrixWorld();
+    const T19 = Math.tan(THREE.MathUtils.degToRad(19)), M = 1.03; // the base half-fov; margin for the drift
+    const fit = ([x0, x1, y0, y1]) => M * Math.max(-y0, y1, -x0 / camera.aspect, x1 / camera.aspect);
+    let need = fit(extent());
+    look.copy(look0);
+    if (need > T19) { // something is out of frame at 38 deg: center on everything, then widen as needed
+      const [x0, x1, y0, y1] = extent();
+      look.set((x0 + x1) / 2, (y0 + y1) / 2, -1).transformDirection(camera.matrixWorld).add(camera.position);
+      camera.lookAt(look); camera.updateMatrixWorld();
+      need = fit(extent());
+    }
+    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.max(T19, need)));
+    camera.updateProjectionMatrix();
+    const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2), sw = Math.min(SHEET_MAX, w);
     const d = SW / ((sw / w) * 2 * tan * camera.aspect), visH = 2 * d * tan;
     const up = ((h / 2 - (40 + (sw * CROP) / 2)) / h) * visH;
     liftPos.copy(camera.position)
@@ -752,7 +792,7 @@ function init() {
     return hit ? (hit.object.userData.prop || hit.object) : null;
   }
   function tint(obj, on) {
-    obj?.traverse?.((m) => { if (m.isMesh && m.material.emissive) m.material.emissive.setHex(on ? (obj === sheet ? 0x1a1608 : 0x3a2a08) : 0); });
+    obj?.traverse?.((m) => { if (m.isMesh && m.material.emissive) m.material.emissive.setHex(on ? 0x3a2a08 : 0); });
   }
   renderer.domElement.addEventListener('pointermove', (e) => {
     if (drag || anim || !root.classList.contains('desk')) return;
@@ -766,7 +806,7 @@ function init() {
     const h = pick(e);
     if (h) activate(h);
   });
-  // what a sheet or prop does when clicked or its HTML button pressed; the rest are placeholders for now
+  // what the sheet or a prop does when clicked or its HTML button pressed
   const raceSetup = host.dataset.raceSetup; // the race setup page, from the layout (respects baseURL)
   const ACTIONS = {
     Stopwatch: startLap,
@@ -774,12 +814,12 @@ function init() {
     Controller: () => { location.href = raceSetup; },
   };
   const activate = (h) => (h === sheet ? open() : ACTIONS[h.userData.name]?.());
-  const hover = (h) => { if (h !== hovered) { tint(hovered, false); tint(h, true); hovered = h; } };
+  const hover = (h) => { if (h !== hovered) { tint(hovered, false); tint(h, true); hovered = h; wake(); } };
   // keyboard: each prop as a real button (visually hidden until focused); focus highlights the prop
   const propList = document.getElementById('desk-props');
   for (const p of props) {
     const name = p.userData.name, li = document.createElement('li');
-    const label = { Stopwatch: 'Stopwatch: time a Daytona lap', Controller: 'Controller: race setup' }[name] || name;
+    const label = { Stopwatch: 'Stopwatch: time a Daytona lap', Mug: 'Mug: show a note', Controller: 'Controller: race setup' }[name] || name;
     const b = name === 'Controller' // a real link: it goes to the race setup page
       ? Object.assign(document.createElement('a'), { href: raceSetup, className: 'desk-btn', textContent: label })
       : Object.assign(document.createElement('button'), { type: 'button', className: 'desk-btn', textContent: label });
@@ -826,11 +866,11 @@ function init() {
   const parse = (str) => { try { return JSON.parse(str); } catch { return null; } };
   const fromUrl = new URLSearchParams(location.search).get('layout');
   applyLayout(DEFAULT_LAYOUT);
-  if (LOCAL) applyLayout(parse(localStorage.getItem(KEY)));
-  if (LOCAL && fromUrl) { const L = parse(fromUrl); if (L) { applyLayout(L); localStorage.setItem(KEY, JSON.stringify(layoutNow())); } }
+  if (LAYOUT_EDITOR && LOCAL) applyLayout(parse(localStorage.getItem(KEY)));
+  if (LAYOUT_EDITOR && LOCAL && fromUrl) { const L = parse(fromUrl); if (L) { applyLayout(L); localStorage.setItem(KEY, JSON.stringify(layoutNow())); } }
 
   let drag = null;
-  if (EDIT) {
+  if (LAYOUT_EDITOR && EDIT) {
     pickables.unshift(monitor, consoleGrp, keyboard, mouseGrp, clipboard);
     ray.layers.enableAll();
     camera.layers.enable(BG);
@@ -978,26 +1018,26 @@ function init() {
   }
 
   // lift / put down. t: 0 = flat on the bench, 1 = in front of the camera
-  let t = location.hash ? 1 : 0, anim = null, animTo = 0, pushed = false, downing = false, hv = 0;
+  let t = location.hash || late ? 1 : 0, anim = null, animTo = 0, pushed = false, downing = false, hv = 0;
   const tip = new THREE.Quaternion(), X_AXIS = new THREE.Vector3(1, 0, 0), D2R = Math.PI / 180; // hover tilt: the far (top) edge lifts toward the viewer
   const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
   function pose() {
     // hv eases toward 1 while the sheet is hovered (about 180 ms), so it rises and glows smoothly
     // reduced motion: the glow comes on at once and the sheet neither rises nor tilts
     const want = (sheet === hovered || performance.now() < previewUntil) && !anim && t === 0 ? 1 : 0, still = reduce.matches;
-    hv = still ? want : hv + (want - hv) * 0.18;
+    hv = still || Math.abs(want - hv) < 0.002 ? want : hv + (want - hv) * 0.18;
     const k = ease(t), rise = EDIT || still ? 0 : hv * 0.06, sc = sScale + (1 - sScale) * k;
     sheet.scale.setScalar(sc);
     sheet.position.lerpVectors(flatPos, liftPos, k).y += rise + Math.sin(k * Math.PI) * 0.25;
-    // the hover tilt hinges on the near edge: without this the tilt (about the sheet's centre) sank the near half
+    // the hover tilt hinges on the near edge: without this the tilt (about the sheet's center) sank the near half
     // into the bench and hid it (user, 2026-12-08)
     const ht = still ? 0 : tilt[0] * D2R * hv * (1 - k), TILT = tilt[1] * D2R;
     sheet.position.y += (sc * SH / 2) * Math.sin(ht);
-    sheet.position.z += (sc * SH / 2) * (1 - Math.cos(ht)); // the centre swings toward the hinge
+    sheet.position.z += (sc * SH / 2) * (1 - Math.cos(ht)); // the center swings toward the hinge
     // on the way up the top edge tips toward the viewer (TILT at mid-flight), flat to the camera at the end
     sheet.quaternion.slerpQuaternions(flatQuat, liftQuat, k).multiply(tip.setFromAxisAngle(X_AXIS, TILT * Math.sin(k * Math.PI) + ht));
     const base = sheet.userData.shade ?? 0.95;
-    sheetMat.color.setScalar(Math.min(1, base + (1 - base) * Math.max(k, hv))); // full page colour when hovered or lifted
+    sheetMat.color.setScalar(Math.min(1, base + (1 - base) * Math.max(k, hv))); // full page color when hovered or lifted
     sheetShade.material.opacity = 0.22 * (1 - k);
     contact.position.set(sheet.position.x + 0.012, 0.0015, sheet.position.z - 0.01);
     contact.rotation.z = SROT;
@@ -1007,9 +1047,10 @@ function init() {
     sheetGlow.rotation.z = sheet.rotation.z;
     sheetGlow.scale.setScalar(sc);
     sheetGlow.material.opacity = (sheetGlow.userData.base ?? 0.35) * hv * (1 - k);
+    return hv !== want; // still easing: more frames wanted
   }
   function animate(to, done) {
-    renderer.setAnimationLoop(frame); // frame() stops it again once the sheet is up
+    wake(); // frame() stops the loop again once the sheet is up and nothing moves
     camera.position.copy(camBase); camera.lookAt(look); // the lifted pose is computed from the rest camera
     if (reduce.matches) { t = to; pose(); render(); done(); return; }
     const from = t, t0 = performance.now(), dur = 600 * Math.abs(to - from);
@@ -1041,7 +1082,8 @@ function init() {
   function open() { pushed = true; location.hash = 'sheet'; } // hashchange does the lift
   function putDown() {
     if (pushed) { downing = true; history.back(); return; } // hashchange does the lowering
-    history.pushState(null, '', location.pathname + location.search);
+    // landed on /#sheet (or the sheet came up with a resize): replace the entry, so Back leaves like on any page
+    history.replaceState(null, '', location.pathname + location.search);
     lower();
   }
   const ready = () => root.classList.contains('desk-ready');
@@ -1058,7 +1100,7 @@ function init() {
     downing = false;
     sync();
   });
-  document.addEventListener('visibilitychange', () => renderer.setAnimationLoop(document.hidden || !ready() ? null : frame));
+  document.addEventListener('visibilitychange', () => (document.hidden ? sleep() : wake()));
   openBtn.addEventListener('click', open);
   downBtn.addEventListener('click', putDown);
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && ready() && !root.classList.contains('desk') && !anim) putDown(); });
@@ -1066,45 +1108,56 @@ function init() {
   // narrow window: the plain sheet; wide again: the desk controls come back with the sheet up (Put down)
   let resizeQueued = false;
   addEventListener('resize', () => {
-    if (innerWidth < 1041) {
-      if (ready()) { root.classList.remove('desk', 'desk-in', 'desk-ready'); renderer.setAnimationLoop(null); anim = null; t = 1; }
+    if (!wide.matches) {
+      if (ready()) { root.classList.remove('desk', 'desk-in', 'desk-ready'); sleep(); syncVideo(); anim = null; t = 1; }
       return;
     }
-    if (revealed && !ready()) { root.classList.add('desk-ready'); renderer.setAnimationLoop(frame); }
+    if (revealed && !ready()) { root.classList.add('desk-ready'); wake(); }
     size(); pose(); render();
     if (!resizeQueued) { resizeQueued = true; requestAnimationFrame(() => { resizeQueued = false; paint(); }); }
   });
 
-  function render() {
+  function render(shadows = true) {
     if (!EDIT) renderBg(); // edit mode: the background objects are drawn sharp in the main pass
-    renderer.shadowMap.needsUpdate = true;
+    renderer.shadowMap.needsUpdate = shadows; // the shadows only change when something on the bench moves
     renderer.render(scene, camera);
   }
-  let tick = 0;
+  // the loop runs only while something moves: the lift, the hover easing, a running lap, and (unless reduced
+  // motion is asked for) the idle camera drift and the monitor. Anything that starts a change calls wake().
+  let looping = false, tick = 0, last = 0;
+  function wake() {
+    if (looping || document.hidden || !ready()) return;
+    looping = true;
+    renderer.setAnimationLoop(frame);
+  }
+  function sleep() { looping = false; renderer.setAnimationLoop(null); }
   function frame(now) {
     if (anim) anim(now);
     syncVideo();
-    if (!root.classList.contains('desk') && !root.classList.contains('desk-in') && !anim) { renderer.setAnimationLoop(null); return; } // sheet up: the loop sleeps until animate()
-    if (!reduce.matches) {
-      if (!useVideo && tick++ % 2 === 0) drawVideo(now); // the monitor runs at half the frame rate
+    if (!root.classList.contains('desk') && !root.classList.contains('desk-in') && !anim) { sleep(); return; } // sheet up
+    const ambient = !reduce.matches;
+    const lap = watch(now), easing = pose(), busy = anim || lap || easing || EDIT;
+    if (!busy && !ambient) { render(false); sleep(); return; } // settled: one last frame, then the loop sleeps
+    if (!busy && now - last < 30) return; // only the drift and the monitor move: about 30 fps is plenty
+    last = now;
+    if (ambient) {
+      if (!useVideo && tick++ % 2 === 0) drawVideo(now); // the canvas road runs at half that
       if (t === 0 && !EDIT) { // idle: the camera breathes
         camera.position.set(camBase.x + Math.sin(now / 3100) * 0.03, camBase.y + Math.sin(now / 2300) * 0.02, camBase.z);
         camera.lookAt(look);
       }
     }
-    watch(now);
-    pose();
-    render();
+    render(busy);
   }
 
   // first frame with the sheet painted (web fonts in): desk controls on, then the desk fades in over the
   // plain sheet unless the URL asks for a place on the sheet (#sheet, #overnight, ...)
   function reveal() {
-    if (revealed || innerWidth < 1041) return;
+    if (revealed || !wide.matches) return;
     revealed = true;
     root.classList.add('desk-ready');
-    renderer.setAnimationLoop(frame);
-    if (location.hash) return;
+    wake();
+    if (location.hash || late) return; // the sheet starts up
     if (reduce.matches) { root.classList.add('desk'); return; }
     root.classList.add('desk-in');
     setTimeout(() => { if (root.classList.contains('desk-in')) { root.classList.add('desk'); root.classList.remove('desk-in'); sync(); } }, 400); // the CSS fade is .4 s
@@ -1112,5 +1165,4 @@ function init() {
 
   size();
   theme();
-  renderer.setAnimationLoop(frame);
 }

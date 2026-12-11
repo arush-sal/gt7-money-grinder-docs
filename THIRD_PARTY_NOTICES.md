@@ -7,7 +7,7 @@ The site ships or loads the following third-party material.
 
 | Component | Use | License |
 |---|---|---|
-| [three.js](https://threejs.org) r187 (static/js/vendor/three.desk.min.js, tree-shaken) | the homepage desk scene | MIT, text in static/js/vendor/three.LICENSE.txt |
+| [three.js](https://threejs.org) r187 (assets/js/vendor/three.desk.min.js, tree-shaken) | the homepage desk scene | MIT, text in static/js/vendor/three.LICENSE.txt |
 
 ## Loaded from Google Fonts at runtime
 

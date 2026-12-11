@@ -1,9 +1,9 @@
 {{- $chapters := partial "chapters.html" . -}}
 <header class="top">
   <div class="bar">
-    <a class="brand" href="{{ "/" | relURL }}"><img src="{{ "images/logo.png" | relURL }}" alt="" width="34" height="34">GT7 MONEY GRINDER</a>
+    <a class="brand" href="{{ "/" | relURL }}">{{ with resources.Get "images/logo.webp" | fingerprint }}<img src="{{ .RelPermalink }}" alt="" width="34" height="34">{{ end }}GT7 MONEY GRINDER</a>
     <a class="gh" href="{{ site.Params.docsRepo }}">Docs on GitHub</a>
-    <button class="toggle" type="button" id="theme" aria-label="Lights" aria-pressed="true">Lights on</button>
+    <button class="toggle" type="button" id="theme" hidden>Lights on</button>
   </div>
   <nav aria-label="Chapters">
     <ol class="toc">
@@ -12,7 +12,7 @@
       {{- end }}
     </ol>
   </nav>
-  {{- if not .IsHome }}
+  {{- if and (not .IsHome) (ne .Kind "404") }}
   {{- $n := 0 }}{{ range $i, $p := $chapters }}{{ if eq $p $ }}{{ $n = add $i 1 }}{{ end }}{{ end }}
   <div class="boxes" role="group" aria-label="Sheet header">
     <div><small>CHAPTER</small><span>{{ .Title }}</span></div>

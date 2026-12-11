@@ -1,5 +1,6 @@
 {{- /* The Fast and Slow settings sheets side by side, from data/beat.yaml, with the Fast/Slow/Compare switch
        and the "never race on Slow" stamp. Without JS both sheets show (Compare). */ -}}
+{{- $pp := index (partial "beat.html" .) "PP" }}
 <section class="setup-sec" data-view="compare" aria-label="Fast and Slow sheets">
   <div class="setup-grid">
     <div>
@@ -30,9 +31,9 @@
         {{- end }}
       </table>
       </div>
-      <p class="foot-note">Comfort Hard tyres on Slow are this project's change from the video.</p>
+      <p class="foot-note">Comfort Hard tires on Slow are this project's change from the video.</p>
     </div>
-    <aside class="side" aria-label="Sheet rules">
+    <div class="side">
       <div class="stamp" role="note" aria-labelledby="stamp-h">
         <svg viewBox="0 0 84 84" aria-hidden="true">
           <circle cx="42" cy="42" r="36" fill="none" stroke="currentColor" stroke-width="8"/>
@@ -41,11 +42,11 @@
         </svg>
         <p id="stamp-h">Never race on Slow</p>
       </div>
-      <p class="rule-text">Slow is only for getting into the lobby. It cannot win at PP 289.58. Switch to Fast before the grid.</p>
+      <p class="rule-text">Slow is only for getting into the lobby. It cannot win at PP {{ $pp.slow }}. Switch to Fast before the grid.</p>
       <ol class="order" aria-label="Which sheet when">
-        <li class="note">lobby: Slow<small>PP 289.58 gets the big reward</small></li>
-        <li class="note">race: Fast<small>PP 566.68 takes P1</small></li>
+        <li class="note">lobby: Slow<small>PP {{ $pp.slow }} gets the big reward</small></li>
+        <li class="note">race: Fast<small>PP {{ $pp.fast }} takes P1</small></li>
       </ol>
-    </aside>
+    </div>
   </div>
 </section>

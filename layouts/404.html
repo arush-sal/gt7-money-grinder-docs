@@ -1,0 +1,21 @@
+{{ define "main" }}
+<article class="chapter">
+  <div class="entrance">
+    <svg aria-hidden="true"><use href="#turn"/></svg>
+    <div>
+      <h1>Off the route</h1>
+      <p>There is no page at this address. Pick a chapter, or go back to the start.</p>
+    </div>
+  </div>
+  <h2 class="index-h">Chapters</h2>
+  <ol class="index">
+    {{- range partial "chapters.html" . }}
+    <li><a href="{{ .RelPermalink }}">{{ .Title }}</a><span>{{ .Description }}</span></li>
+    {{- end }}
+  </ol>
+  <nav class="onward" aria-label="Start">
+    <svg aria-hidden="true"><use href="#turn-down"/></svg>
+    <div><small>START</small><a href="{{ "/" | relURL }}">Back to the start</a><span>Install, verify, run</span></div>
+  </nav>
+</article>
+{{ end }}

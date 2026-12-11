@@ -11,7 +11,7 @@ version 3 ([LICENSE](/LICENSE.txt)). The site source is at
 The site includes three.js (MIT, vendored) and loads fonts from Google Fonts (SIL Open Font License 1.1). See
 [THIRD_PARTY_NOTICES](/THIRD_PARTY_NOTICES.txt).
 
-The gt7mg program has its own licence, in its own repository.
+The gt7mg program has its own license, in its own repository.
 
 Gran Turismo and PlayStation are trademarks of Sony Interactive Entertainment. This project is not affiliated with or
 endorsed by Sony Interactive Entertainment or Polyphony Digital.
