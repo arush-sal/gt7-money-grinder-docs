@@ -1,0 +1,9 @@
+# The race on the Race setup page, as the desk's clipboard notes it (layouts/baseof.html, data-notes).
+# Keep in step with content/docs/race-setup.md.
+track: Daytona Tri-Oval
+laps: 37
+car: "Beat '91"
+engine: K20C       # the engine swap
+rival: Tomahawk X VGT
+grid: 20           # starting position
+nitrous: R1        # the button mapped to Nitrous/Overtake

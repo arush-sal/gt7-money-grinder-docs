@@ -1,7 +1,8 @@
-{{- /* A typed slip: caption bar, ruled lines; shell comments muted. */ -}}
+{{- /* A terminal slip: caption bar, shell comments dimmed. The pre is a focusable region (keyboard scrolling
+       without JS); baseof.html names it after its heading, or drops that where it fits. */ -}}
 {{- $code := .Inner | htmlEscape | replaceRE `(?m)(^|\s)(#.*)$` `$1<span class="t">$2</span>` -}}
 <figure class="slip">
   <figcaption><span>{{ if in (slice "sh" "bash" "shell" "console") .Type }}TERMINAL{{ else }}{{ .Type | default "TEXT" | upper }}{{ end }}</span><code>{{ .Type | default "text" }}</code></figcaption>
-<pre><code>{{ $code | safeHTML }}</code></pre>
+<pre role="region" aria-label="Code {{ add .Ordinal 1 }}" tabindex="0"><code>{{ $code | safeHTML }}</code></pre>
 </figure>
 {{- /**/ -}}

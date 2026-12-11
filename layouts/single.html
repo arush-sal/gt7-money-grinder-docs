@@ -7,6 +7,9 @@
       {{ with .Description }}<p>{{ . }}</p>{{ end }}
     </div>
   </div>
+  {{- if ge (len .Fragments.HeadingsMap) 6 }}{{/* long chapters: a short contents list (h2 only) */}}
+  {{ replace (.Fragments.ToHTML 2 2 false) `<nav id="TableOfContents">` `<nav id="TableOfContents" class="contents" aria-labelledby="contents-h"><small id="contents-h">ON THIS SHEET</small>` | safeHTML }}
+  {{- end }}
   <div class="prose">
     {{ .Content }}
   </div>
