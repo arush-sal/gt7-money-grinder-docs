@@ -32,6 +32,12 @@ grep -q 'three.js' "$out/THIRD_PARTY_NOTICES.txt" || bad "THIRD_PARTY_NOTICES.tx
 grep -q 'github.com/arush-sal/gt7-money-grinder-docs/edit/master/content/docs/faq.md' "$out/docs/faq/index.html" \
   || bad "faq: edit link is not /edit/master/content/..."
 
+# every page's footer links the privacy policy, and the policy page exists
+for f in $(find "$out" -name '*.html'); do
+  grep -qE 'href="?[^ >"]*/docs/privacy/"?>Privacy' "$f" || bad "${f#"$out"/}: footer has no Privacy link"
+done
+grep -q 'localStorage' "$out/docs/privacy/index.html" || bad "privacy page missing or incomplete"
+
 # documented gt7mg version is shown (config params.gt7mgVersion)
 v=$(sed -n 's/^ *gt7mgVersion: *\(v[0-9.]*\).*/\1/p' config/_default/hugo.yaml)
 [[ -n $v ]] && grep -q "gt7mg $v" "$out/docs/index.html" || bad "documented gt7mg version not shown"
