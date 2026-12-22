@@ -27,8 +27,11 @@ hasnt $cf "run -- -h"
 for s in "gt7mg version" "130" "race-MMDD-HHMMSS-n.log" "never rotated" "27 min"; do has $cf "$s"; done
 # troubleshooting: the program's exact strings and the apt package names
 for s in "PS5 refused Remote Play" "chiaki-ng window is not in front" "chiaki-ng window is minimized" "x11-utils" \
-  "tesseract-ocr-eng" "another gt7mg is running" "rtps not healthy" "warn"; do has $ts "$s"; done
+  "tesseract-ocr-eng" "another gt7mg is running" "telemetry collector not found" "collector exited" "warn"; do has $ts "$s"; done
 hasnt $ts ".env.local</code> not found"
+# Garage and its settings are gone since v2.0.0 (the upgrade note in getting-started still names them)
+hasnt $ts "rtps"
+hasnt docs/configuration/index.html "RTPS_BIN"
 # homepage: the Remote Play stop goes to the pairing step; the card counts the flags right
 grep -qE 'href="?[^ >"]*getting-started/#ps5-setup"?>Remote Play' "$out/index.html" || { echo "index.html: Remote Play link" >&2; fail=1; }
 hasnt index.html "two flags"

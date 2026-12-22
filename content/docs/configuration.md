@@ -20,10 +20,9 @@ CHIAKI_NICK=PS5-123
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `PS5_HOST`, `CHIAKI_NICK` | required | PS5 address; console nickname registered in chiaki-ng (`server_nickname`: in `~/.config/Chiaki/Chiaki.conf` on Linux, under the registry key `HKCU\Software\Chiaki\Chiaki\registered_hosts` on Windows) |
+| `PS5_HOST`, `CHIAKI_NICK` | required | PS5 IP address; console nickname registered in chiaki-ng (`server_nickname`: in `~/.config/Chiaki/Chiaki.conf` on Linux, under the registry key `HKCU\Software\Chiaki\Chiaki\registered_hosts` on Windows) |
 | `CHIAKI_BIN` | Linux: `chiaki-ng` on `PATH`, else `~/.local/bin/chiaki-ng`. Windows: `chiaki.exe` on `PATH`, else in `%ProgramFiles%\chiaki-ng` or `%LOCALAPPDATA%\Programs\chiaki-ng` | chiaki-ng launcher |
-| `GT7_TELEMETRY_SSE` | `http://localhost:8080/v1/live/stream` | telemetry stream address |
-| `RTPS_BIN` | Linux: `rtps` on `PATH`, else `~/.local/bin/rtps`. Windows: `rtps.exe` on `PATH`, else `%LOCALAPPDATA%\Programs\gt7mg\rtps.exe` | Garage binary |
+| `GT7_COLLECTOR_BIN` | Linux: `gt7-collector` on `PATH`, else `~/.local/bin/gt7-collector`. Windows: `gt7-collector.exe` on `PATH`, else `%LOCALAPPDATA%\Programs\gt7mg\gt7-collector.exe` | telemetry collector binary |
 | `VK` | NVIDIA's driver when usable, else lavapipe (`/usr/share/vulkan/icd.d/lvp_icd.json`) | Linux only: Vulkan driver file for chiaki-ng with `--background` |
 
 ## Installer flags
@@ -35,7 +34,7 @@ The same on both installers; Linux spells them `--dry-run`, Windows `-DryRun`.
 | `--dry-run` | `-DryRun` | print what it would do, change nothing |
 | `--yes` | `-Yes` | Linux: `apt-get install -y` (it still asks `PS5_HOST` / `CHIAKI_NICK`). Windows: skips those two questions (write [`.env.local`](#environment-and-envlocal) yourself) |
 | `--skip-chiaki` | `-SkipChiaki` | do not install chiaki-ng |
-| `--skip-garage` | `-SkipGarage` | do not install Garage |
+| `--skip-collector` | `-SkipCollector` | do not install the telemetry collector |
 | `-h`, `--help` | | usage |
 
 Pass them to a piped install like this:
@@ -70,7 +69,7 @@ The terminal shows plain lines, e.g. `15:04:05 Lap 20 took 42.4 s, with 7 wall t
 | `race-MMDD-HHMMSS-n.log` | each race's full debug log (`n` counts the races of one run) |
 | `race-MMDD-HHMMSS-n.csv` | each race's driving data; `race-MMDD-HHMMSS-n-r1.csv` and on after a resumed pause |
 | `chiaki.log` | chiaki-ng's log (new per start; on Windows chiaki-ng also keeps its own in `%APPDATA%\Chiaki\Chiaki\log`) |
-| `rtps.log` | Garage log, when gt7mg started it |
+| `collector.log` | the telemetry collector's log |
 | `xvfb.log` | Linux, `--background`: the hidden display's log |
 | `screen.png` | the last screen capture |
 | `gt7mg.pid`, `gt7mg.lock`, `chiaki.pid` | the running gt7mg and chiaki-ng (`gt7mg stop` uses them) |
@@ -82,7 +81,7 @@ The folder is never rotated: every race adds a log and a CSV. Delete old ones yo
 | Code | Meaning |
 |---|---|
 | 0 | stopped (Ctrl+C or `gt7mg stop`) |
-| 1 | a failed check, a start-up failure (another gt7mg running, stream, Garage, telemetry, window, pad), or the stream ended |
+| 1 | a failed check, a start-up failure (another gt7mg running, stream, telemetry collector, telemetry, window, pad), or the stream ended |
 | 2 | a usage error or unknown command; or gt7mg could not get past a game screen (not the [start position](../race-setup/#start-position), a pause it could not resume, no focus) |
 | 3 | wrong way: GT7 did not reset the car within 30 s, so gt7mg paused the game |
 | 4 | the race loop kept ending within seconds (the driver returned within 20 s three times) |
