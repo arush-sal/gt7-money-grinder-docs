@@ -93,7 +93,7 @@ The one-liners run a script from the web. To check it first, download the pinned
 checksums, read the script, and run it only if the checksum matches. Linux:
 
 ```sh
-base=https://dl.aru.sh/gt7mg/v1.1.3
+base=https://dl.aru.sh/gt7mg/v2.0.0
 curl -fsSLO "$base/install.sh" -O "$base/install.SHA256SUMS"
 less install.sh
 sha256sum --ignore-missing -c install.SHA256SUMS && bash install.sh
@@ -102,7 +102,7 @@ sha256sum --ignore-missing -c install.SHA256SUMS && bash install.sh
 Windows (PowerShell):
 
 ```powershell
-$base = 'https://dl.aru.sh/gt7mg/v1.1.3'
+$base = 'https://dl.aru.sh/gt7mg/v2.0.0'
 iwr "$base/install.ps1" -OutFile install.ps1
 iwr "$base/install.SHA256SUMS" -OutFile install.SHA256SUMS
 notepad install.ps1    # read it
@@ -120,6 +120,12 @@ The script then downloads gt7mg and the telemetry collector and checks each agai
 pinned release from GitHub (checksum verified) unless that version is already there, or one is on your `PATH` or named
 by `GT7_COLLECTOR_BIN`: `install.sh` to `~/.local/bin/gt7-collector`, `install.ps1` to
 `%LOCALAPPDATA%\Programs\gt7mg\gt7-collector.exe`. Check it with `gt7mg verify`.
+
+## Upgrading from v1
+
+Rerun the installer: it replaces gt7mg and adds the telemetry collector. gt7mg no longer uses Garage, so `RTPS_BIN` and
+`GT7_TELEMETRY_SSE` in `.env.local` are ignored, and you can delete `rtps`. `PS5_HOST` must be an IP address. Garage and
+gt7mg cannot receive telemetry on the same computer at the same time.
 
 ## First run
 
