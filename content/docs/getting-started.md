@@ -16,7 +16,7 @@ weight: 2
 - Windows: winget (App Installer from the Microsoft Store); the installer stops without it.
 - Linux: the desktop on display `:0`, or `--background`, which renders chiaki-ng on the CPU (lavapipe) unless an
   NVIDIA driver is usable: expect a heavy CPU load.
-- The Garage telemetry server (the installer downloads it).
+- [gt7-telemetry-collector](https://gt7-telemetry-collector.aru.sh/), which receives the PS5's telemetry (the installer downloads it).
 
 ## Install
 
@@ -29,7 +29,7 @@ curl -fsSL https://dl.aru.sh/gt7mg/install.sh | bash
 ```
 
 It checks the platform (Ubuntu, x86_64), installs the packages, sets up chiaki-ng and the virtual gamepad, installs
-gt7mg into `~/.local/bin` (no Go needed), downloads Garage, asks for `PS5_HOST` and `CHIAKI_NICK` and writes them to
+gt7mg into `~/.local/bin` (no Go needed), downloads the telemetry collector, asks for `PS5_HOST` and `CHIAKI_NICK` and writes them to
 `~/.gt7mg/.env.local`, prints the PS5 checklist, then runs `gt7mg verify`. When chiaki-ng is already paired it lists
 the registered nicknames; if not, leave both answers empty and
 [write `.env.local`](../configuration/#environment-and-envlocal) after the PS5 setup. gt7mg's working folder is
@@ -47,7 +47,7 @@ irm https://dl.aru.sh/gt7mg/install.ps1 | iex
 ```
 
 It checks for winget, installs chiaki-ng, Tesseract OCR, the ViGEmBus virtual gamepad driver (**its installer asks
-for administrator rights: accept the UAC prompt; a reboot may be needed**), gt7mg and Garage, asks for `PS5_HOST`
+for administrator rights: accept the UAC prompt; a reboot may be needed**), gt7mg and the telemetry collector, asks for `PS5_HOST`
 and `CHIAKI_NICK` and writes them to `%USERPROFILE%\gt7mg\.env.local`, prints the manual steps, then runs
 `gt7mg verify`. If chiaki-ng is not paired yet, leave both answers empty and
 [write `.env.local`](../configuration/#environment-and-envlocal) after the PS5 setup. Already installed parts are
@@ -56,7 +56,7 @@ skipped.
 Flags (preview with `-DryRun`, and more): [Configuration](../configuration/#installer-flags).
 
 Then do the [PS5 setup](#ps5-setup), and in chiaki-ng Settings set the disconnect action to Ask or Nothing (never
-Sleep). When Windows Firewall asks about chiaki-ng, and on the first `gt7mg run` about rtps (Garage), choose
+Sleep). When Windows Firewall asks about chiaki-ng, and on the first `gt7mg run` about gt7-collector (the telemetry collector), choose
 **Allow** (private networks): gt7mg gets no telemetry without it. Run gt7mg from `%USERPROFILE%\gt7mg`, where
 `.env.local` and `runs\` live:
 
@@ -112,13 +112,14 @@ if ($got -ne $want) { throw "install.ps1 does not match install.SHA256SUMS" }
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-The script then downloads the gt7mg and Garage executables and checks each against a SHA256 pinned inside it.
+The script then downloads gt7mg and the telemetry collector and checks each against a SHA256 pinned inside it.
 
-## Garage
+## Telemetry collector
 
-Garage is the telemetry server gt7mg reads from. The installer downloads it (checksum verified) unless it is already
-there, on your `PATH` or named by `RTPS_BIN`: `install.sh` to `~/.local/bin/rtps`, `install.ps1` to
-`%LOCALAPPDATA%\Programs\gt7mg\rtps.exe`. Check it with `gt7mg verify`.
+[gt7-telemetry-collector](https://gt7-telemetry-collector.aru.sh/) receives the PS5's telemetry for gt7mg; gt7mg starts and stops it. The installer downloads the
+pinned release from GitHub (checksum verified) unless that version is already there, or one is on your `PATH` or named
+by `GT7_COLLECTOR_BIN`: `install.sh` to `~/.local/bin/gt7-collector`, `install.ps1` to
+`%LOCALAPPDATA%\Programs\gt7mg\gt7-collector.exe`. Check it with `gt7mg verify`.
 
 ## First run
 
