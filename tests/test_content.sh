@@ -27,7 +27,7 @@ hasnt $cf "run -- -h"
 for s in "gt7mg version" "130" "race-MMDD-HHMMSS-n.log" "never rotated" "27 min"; do has $cf "$s"; done
 # troubleshooting: the program's exact strings and the apt package names
 for s in "PS5 refused Remote Play" "chiaki-ng window is not in front" "chiaki-ng window is minimized" "x11-utils" \
-  "tesseract-ocr-eng" "another gt7mg is running" "telemetry collector not found" "collector exited" "warn"; do has $ts "$s"; done
+  "tesseract-ocr-eng" "another gt7mg is running" "telemetry collector not found" "collector exited" "cannot confirm the transmission" "warn"; do has $ts "$s"; done
 hasnt $ts ".env.local</code> not found"
 # Garage and its settings are gone since v2.0.0 (the upgrade note in getting-started still names them)
 hasnt $ts "rtps"

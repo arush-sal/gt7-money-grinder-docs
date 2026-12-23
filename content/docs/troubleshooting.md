@@ -62,6 +62,7 @@ Windows only: see [Windows](#windows) below. On Windows, `verify` always prints
 | `no telemetry frame within 10 s` | is GT7 running on the PS5? see `runs/collector.log` |
 | `chiaki window not found` | see `runs/chiaki.log` |
 | `cannot focus the chiaki window`, `pad: ...` | see [Wayland focus](#wayland-focus-linux) and the `/dev/uinput` (Linux) or `virtual pad` (Windows) line of `verify` |
+| `cannot confirm the transmission` (exit 2) | in the race lobby open Settings > Assistance Settings, set Transmission to Automatic, put the pointer back on Start, then run gt7mg again |
 | `not touching this screen` (exit 2) | put GT7 in the [start position](../race-setup/#start-position) |
 
 ## Windows
