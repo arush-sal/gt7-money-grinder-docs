@@ -147,11 +147,13 @@ Save it as a race setting so you can load it every time (the author's is called 
 
 ## Start position
 
-gt7mg starts from the lobby; it does not navigate the menus. Before `gt7mg run`:
+gt7mg starts from the lobby. Before `gt7mg run`:
 
 1. Load the saved race setting and enter the race lobby with the **Slow** sheet.
 2. Switch to **Fast**.
 3. Leave the pointer on **Start**.
+
+Check that the Tomahawk is on the sheet above, too: rivals race with the sheet that car has selected.
 
 It also takes over a race in progress, a paused race or a post-race screen (results, rewards, replay, race result).
 On any other screen it logs `not touching this screen` and exits with code 2.
@@ -162,6 +164,8 @@ Ours replace the video's motion-sensor method. A virtual pad has no gyro, so:
 
 - Options > Controller Settings > Buttons Configuration > **Steering Controls = Left stick**.
 - **R1 = Nitrous/Overtake** (instead of Change View).
+- **Transmission = Automatic.** gt7mg does not shift. Before the first race of each run it opens Settings > Assistance
+  Settings in the race lobby and switches Manual to Automatic for you (about 25 seconds).
 - Vibration settings do not matter.
 
 Then follow [Getting started](../getting-started/#first-run).

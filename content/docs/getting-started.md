@@ -93,7 +93,7 @@ The one-liners run a script from the web. To check it first, download the pinned
 checksums, read the script, and run it only if the checksum matches. Linux:
 
 ```sh
-base=https://dl.aru.sh/gt7mg/v2.0.1
+base=https://dl.aru.sh/gt7mg/v2.1.0
 curl -fsSLO "$base/install.sh" -O "$base/install.SHA256SUMS"
 less install.sh
 sha256sum --ignore-missing -c install.SHA256SUMS && bash install.sh
@@ -102,7 +102,7 @@ sha256sum --ignore-missing -c install.SHA256SUMS && bash install.sh
 Windows (PowerShell):
 
 ```powershell
-$base = 'https://dl.aru.sh/gt7mg/v2.0.1'
+$base = 'https://dl.aru.sh/gt7mg/v2.1.0'
 iwr "$base/install.ps1" -OutFile install.ps1
 iwr "$base/install.SHA256SUMS" -OutFile install.SHA256SUMS
 notepad install.ps1    # read it
